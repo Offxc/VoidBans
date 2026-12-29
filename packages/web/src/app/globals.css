@@ -671,24 +671,30 @@ a.vb-pill {
 }
 
 .vb-nav-brand {
-  padding: 2px 8px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 8px 12px;
 }
 
 .vb-nav-links {
   display: flex;
   flex-direction: column;
-  gap: 2px;
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .vb-nav-link {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 10px;
-  padding: 8px 10px;
+  padding: 5px 10px;
   border-radius: var(--radius-sm);
   font-size: 14px;
+  line-height: 1.45;
   font-weight: 500;
   color: var(--text-dim);
   text-decoration: none;
@@ -707,6 +713,29 @@ a.vb-pill {
 
 .vb-nav-link[aria-current="page"] svg {
   color: var(--accent-text);
+}
+
+.vb-nav-group + .vb-nav-group {
+  margin-top: 12px;
+}
+
+.vb-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.vb-nav-group-label {
+  padding: 0 10px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.vb-nav-link .badge-dot {
+  margin-left: auto;
 }
 
 .vb-nav-version {
@@ -838,24 +867,20 @@ a.vb-pill {
   }
 }
 
-/* ── Settings layout ─────────────────────────────────────────────────── */
+/* ── Settings pages ──────────────────────────────────────────────────── */
 .vb-settings {
-  columns: 2;
-  column-gap: 14px;
+  display: grid;
+  gap: 14px;
+  max-width: 900px;
 }
 
-.vb-setting {
-  break-inside: avoid;
+.vb-setting,
+.vb-card-block {
   min-width: 0;
-  margin: 0 0 14px;
-  padding: 14px 16px;
+  padding: 16px 18px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-}
-
-.vb-setting-wide {
-  column-span: all;
 }
 
 .vb-setting-title {
@@ -867,12 +892,12 @@ a.vb-pill {
 .vb-setting-desc {
   font-size: 12.5px;
   color: var(--text-dim);
-  margin: 2px 0 10px;
+  margin: 2px 0 12px;
 }
 
 .vb-setting .vb-input,
 .vb-setting .vb-select {
-  max-width: 380px;
+  max-width: 420px;
   padding: 6px 10px;
   font-size: 13.5px;
 }
@@ -900,10 +925,122 @@ a.vb-pill {
   padding: 6px 10px;
 }
 
-@media (max-width: 860px) {
-  .vb-settings {
-    columns: 1;
+/* Two columns that become one when there isn't room. */
+.vb-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 1150px) {
+  .vb-split {
+    grid-template-columns: 1fr;
   }
+}
+
+.vb-hint {
+  display: block;
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--text-faint);
+}
+
+.vb-field .vb-hint {
+  margin: 0;
+}
+
+.vb-hint-warn {
+  color: var(--warn);
+}
+
+.vb-hint-bad {
+  color: var(--danger);
+}
+
+.vb-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+}
+
+.vb-status span {
+  color: var(--text-dim);
+}
+
+.vb-status[data-tone="ok"] {
+  border-left-color: var(--success);
+}
+
+.vb-status[data-tone="wait"] {
+  border-left-color: var(--warn);
+}
+
+.vb-status[data-tone="bad"] {
+  border-left-color: var(--danger);
+}
+
+/* How the message will look in Discord, so in Discord's colours. */
+.vb-discord {
+  padding: 14px;
+  border-radius: var(--radius);
+  background: #313338;
+  color: #dbdee1;
+  overflow-wrap: anywhere;
+}
+
+.vb-discord-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: #f2f3f5;
+}
+
+.vb-discord-name span {
+  padding: 0 5px;
+  border-radius: 3px;
+  background: #5865f2;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.vb-discord-embed {
+  padding: 10px 14px;
+  border-left: 4px solid #8164e3;
+  border-radius: 4px;
+  background: #2b2d31;
+}
+
+.vb-discord-embed strong {
+  color: #f2f3f5;
+}
+
+.vb-discord-embed p {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  white-space: pre-wrap;
+}
+
+.vb-discord-button {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 6px 16px;
+  border-radius: 4px;
+  background: #5865f2;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
 }
 
 /* ── Player profile: sticky identity rail + scrolling history ───────── */
@@ -1971,16 +2108,47 @@ a.vb-home-card-link:hover {
   .footer-width { padding-left: 16px; padding-right: 16px; }
 }
 
-/* The staff panel. Same width and tab row as the suggestion board's admin pages (its globals.css): change both. */
-.vb-staff { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 22px 24px 0; }
-@media (max-width: 760px) { .vb-staff { padding-left: 16px; padding-right: 16px; } }
-.staff-tabs { display: flex; gap: 6px; margin: 0 0 20px; padding-bottom: 3px; overflow-x: auto; scrollbar-width: thin; }
-.staff-tabs a { flex: none; padding: 7px 12px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--text-dim); font-size: 13.5px; font-weight: 600; line-height: 1.3; text-decoration: none; white-space: nowrap; }
-.staff-tabs a:hover { color: var(--text); border-color: rgba(165, 143, 246, 0.5); }
-.staff-tabs a[aria-current="page"] { background: rgba(129, 100, 227, 0.14); border-color: rgba(165, 143, 246, 0.5); color: var(--text); }
-.vb-staff .vb-page-header { padding-bottom: 14px; margin-bottom: 18px; }
-.vb-staff .vb-banner { margin: 0 0 16px; padding: 8px 14px; border: 1px solid rgba(251, 191, 36, 0.25); border-radius: var(--radius-sm); }
+/* The staff panel as part of the main site: its header on top, the sidebar under it.
+   The suggestion board draws the same sidebar on its admin pages: change both. */
+.vb-shell.vb-part { padding-top: 65px; }
+.vb-part .vb-nav { top: 65px; height: calc(100dvh - 65px); }
+.vb-part .vb-shell-main { min-height: calc(100dvh - 65px); }
+.vb-part .vb-banner { margin: 16px 40px 0; padding: 8px 14px; border: 1px solid rgba(251, 191, 36, 0.25); border-radius: var(--radius-sm); }
+.vb-part .vb-main { flex: 1; }
+.vb-whitelist-grid { grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); }
+.vb-empty { grid-column: 1 / -1; margin: 0; padding: 18px; border: 1px dashed var(--border-strong); border-radius: var(--radius); color: var(--text-dim); font-size: 14px; }
+.vb-attention { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.vb-attention li { border: 1px solid var(--border); border-left: 3px solid var(--warn); border-radius: var(--radius-sm); background: var(--surface); font-size: 13.5px; }
+.vb-attention a, .vb-attention span { display: block; padding: 9px 14px; color: var(--text); text-decoration: none; }
+.vb-attention a:hover { background: var(--surface-2); }
+.vb-detail { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
+.vb-detail > * { min-width: 0; }
+.vb-detail-side { display: grid; gap: 12px; position: sticky; top: 89px; }
+.vb-detail-side .vb-kv { grid-template-columns: 1fr; row-gap: 2px; font-size: 14px; }
+.vb-detail-side .vb-kv dt { font-size: 12.5px; }
+.vb-detail-side .vb-kv dd { margin-bottom: 9px; overflow-wrap: anywhere; }
+@media (max-width: 1100px) {
+  .vb-detail { grid-template-columns: 1fr; }
+  .vb-detail-side { position: static; }
+}
+.vb-staff-foot { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 14px 40px 18px; border-top: 1px solid var(--border); color: var(--text-faint); font-size: 12px; }
+.vb-staff-foot a { color: var(--text-faint); text-decoration: none; }
+.vb-staff-foot a:hover { color: var(--text); }
 .badge-dot { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 800; }
+.vb-nav-title { font-family: var(--pixel); font-size: 24px; line-height: 1; letter-spacing: 0.02em; }
+@media (max-width: 860px) {
+  .vb-part .vb-topbar { top: 65px; }
+  /* The drawer and its backdrop open over the site header. */
+  .vb-part .vb-nav { top: 0; height: 100dvh; z-index: 80; }
+  .vb-part .vb-nav-backdrop[data-open="true"] { z-index: 70; }
+  .vb-part .vb-banner { margin: 12px 16px 0; }
+  .vb-staff-foot { padding-left: 16px; padding-right: 16px; }
+}
+@media (max-width: 560px) {
+  .vb-shell.vb-part { padding-top: 57px; }
+  .vb-part .vb-topbar { top: 57px; }
+  .vb-part .vb-nav { top: 0; height: 100dvh; }
+}
 
 /* ── Whitelist ───────────────────────────────────────────────────────── */
 .vb-whitelist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }

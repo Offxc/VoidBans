@@ -7,13 +7,15 @@ import { getLockdown } from "@/lib/lockdown";
 import { LocalTime } from "@/components/LocalTime";
 import { LockdownControl } from "@/components/LockdownControl";
 import { PageHeader } from "@/components/PageHeader";
+import { TYPE_LABELS } from "@/lib/punishment-labels";
+import { getBotProblem } from "@/lib/applications";
+import { getWhitelistServer } from "@/lib/whitelist";
+import { PANEL_ID } from "@/lib/apply-panel";
 import { PunishmentStatus } from "@/components/PunishmentStatus";
 import { withBase } from "@/lib/base";
 
 // The plugin reports every 30s; two missed beats and it counts as offline.
 const ONLINE_WITHIN_MS = 90_000;
-
-const TYPE_LABEL: Record<string, string> = { BAN: "Ban", MUTE: "Mute", KICK: "Kick", WARN: "Warning" };
 
 export default async function OverviewPage() {
   const principal = await getStaffPrincipal();
@@ -23,13 +25,16 @@ export default async function OverviewPage() {
   const canViewAppeals = hasPermission(principal, "appeals.view");
   const canViewPlayers = hasPermission(principal, "players.view_roster");
   const canLockdown = hasPermission(principal, "server.lockdown");
+  const canViewApplications = hasPermission(principal, "applications.view") || hasPermission(principal, "applications.review");
+  const canWhitelist = hasPermission(principal, "players.whitelist");
 
   const now = new Date();
   const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
   const inForce = { active: true, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] };
 
-  const [onlineCount, pendingAppeals, issuedToday, activeBans, recent, instances, lockdown] = await Promise.all([
+  const [onlineCount, pendingApplications, pendingAppeals, issuedToday, activeBans, recent, instances, lockdown] = await Promise.all([
     canViewPlayers ? prisma.player.count({ where: { isOnline: true } }) : null,
+    canViewApplications ? prisma.application.count({ where: { status: "PENDING" } }) : null,
     canViewAppeals ? prisma.appeal.count({ where: { status: "PENDING" } }) : null,
     canViewBans ? prisma.punishment.count({ where: { issuedAt: { gte: dayAgo } } }) : null,
     canViewBans ? prisma.punishment.count({ where: { type: "BAN", ...inForce } }) : null,
@@ -47,8 +52,28 @@ export default async function OverviewPage() {
   const isConnected = (lastSeenAt: Date) => now.getTime() - lastSeenAt.getTime() <= ONLINE_WITHIN_MS;
   const serverConnected = instances.some((i) => isConnected(i.lastSeenAt));
 
+  // Things someone should act on or know about, each leading to where it is dealt with.
+  const [whitelistServer, botProblem, panel] = await Promise.all([
+    canWhitelist ? getWhitelistServer() : null,
+    canViewApplications ? getBotProblem() : null,
+    principal.isOwner ? prisma.applicationPanel.findUnique({ where: { id: PANEL_ID } }) : undefined,
+  ]);
+  const many = (n: number, one: string, more: string) => `${n} ${n === 1 ? one : more}`;
+  const attention = [
+    pendingApplications
+      ? { text: `${many(pendingApplications, "application is", "applications are")} waiting for an answer.`, href: "/staff/applications" }
+      : null,
+    pendingAppeals ? { text: `${many(pendingAppeals, "appeal is", "appeals are")} waiting for an answer.`, href: "/staff/appeals" } : null,
+    instances.length > 0 && !serverConnected ? { text: "No server is reporting in.", href: principal.isOwner ? "/staff/settings/server" : null } : null,
+    whitelistServer?.problem ? { text: whitelistServer.problem, href: "/staff/whitelist" } : null,
+    botProblem ? { text: botProblem, href: "/staff/applications" } : null,
+    panel?.error ? { text: `The Apply message couldn't be posted: ${panel.error}`, href: "/staff/settings/apply" } : null,
+    panel === null ? { text: "The Apply message hasn't been posted from this site yet.", href: "/staff/settings/apply" } : null,
+  ].filter((a): a is { text: string; href: string | null } => a !== null);
+
   const stats = [
     { label: "Players online", value: onlineCount, href: "/staff/players" },
+    { label: "Applications waiting", value: pendingApplications, href: "/staff/applications" },
     { label: "Pending appeals", value: pendingAppeals, href: "/staff/appeals" },
     { label: "Punishments in 24h", value: issuedToday, href: "/staff/bans" },
     { label: "Active bans", value: activeBans, href: "/staff/bans?type=BAN&status=active" },
@@ -72,6 +97,17 @@ export default async function OverviewPage() {
         </div>
       )}
 
+      {attention.length > 0 && (
+        <div className="vb-section">
+          <div className="vb-section-label">Needs attention</div>
+          <ul className="vb-attention">
+            {attention.map((a) => (
+              <li key={a.text}>{a.href ? <Link href={a.href}>{a.text}</Link> : <span>{a.text}</span>}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {canViewBans && (
         <div className="vb-section">
           <div className="vb-section-label">Recent punishments</div>
@@ -90,7 +126,7 @@ export default async function OverviewPage() {
                         {p.player.username}
                       </Link>
                     </td>
-                    <td>{TYPE_LABEL[p.type] ?? p.type}</td>
+                    <td>{TYPE_LABELS[p.type] ?? p.type}</td>
                     <td style={{ maxWidth: 280, color: "var(--text-dim)" }}>{p.reason}</td>
                     <td style={{ color: "var(--text-dim)" }}>{p.staffUsername ?? "-"}</td>
                     <td>

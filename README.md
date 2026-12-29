@@ -231,7 +231,11 @@ deploy/
 Discord membership applications, collected by the separate VoidApply plugin, which shares this database. Staff review
 them under **Applications** or with the buttons in Discord. Approving whitelists through the same table as the
 Whitelist page, so the VoidBans plugin applies it. Give roles **View applications** and **Approve and deny
-applications** under Settings > Roles; the Approve and Deny buttons in Discord follow the same rule.
+applications** under Settings > Team access; the Approve and Deny buttons in Discord follow the same rule.
+
+The message with the Apply button is written under **Settings > Apply message** (owner only): pick the channel, the
+title, the text and the button's name, then press **Post to Discord**. The plugin posts it within a few seconds, and
+updates it in place when it is changed. It needs VoidApply 0.2.0 or newer.
 
 ## Whitelist
 
@@ -239,7 +243,7 @@ The site's Whitelist page adds players to the server's own whitelist and takes t
 change within a couple of seconds and, every 30 seconds, copies the server's list back, so `/whitelist add` in game
 shows up too. Turning the whitelist itself on stays with the server (`whitelist on` in the console).
 
-The owner always has access. Everyone else needs to be picked under **Settings > Whitelist access**: a whole
+The owner always has access. Everyone else needs to be picked under **Settings > Team access > Whitelist access**: a whole
 Discord role, or one staff member. A pick for one person only counts while their roles still make them staff.
 
 ## As part of another site
@@ -247,7 +251,9 @@ Discord role, or one staff member. A pick for one person only counts while their
 The app can be served from a folder of a bigger website, for example `https://example.com/bans`:
 
 - `SITE_URL=https://example.com/bans` and `BASE_PATH=/bans` (part of the build, so rebuild after changing it). It
-  then wears that site's header and footer, which it reads from the site's `/assets/js/config.js`.
+  then wears that site's header and footer, which it reads from the site's `/assets/js/config.js`, and uses its
+  browser icon (`/favicon.ico`, `/assets/img/favicon-32.png`, `/assets/img/apple-touch-icon.png`). Staff pages have
+  a sidebar and a one-line footer instead.
 - `SHARED_SIGNIN_PATH=/suggestions` reuses the Discord sign-in of an app in that folder on the same address. It must
   answer `GET <folder>/api/me` with who is signed in. Staff still need a role; this way of signing in can never
   make someone the owner.

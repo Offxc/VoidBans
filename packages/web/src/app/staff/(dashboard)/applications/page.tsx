@@ -58,11 +58,18 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
       <PageHeader
         title="Applications"
         actions={
-          hasPermission(principal, "applications.questions") && (
-            <Link className="vb-btn vb-btn-ghost" href="/staff/applications/questions">
-              Questions
-            </Link>
-          )
+          <>
+            {principal.isOwner && (
+              <Link className="vb-btn vb-btn-ghost" href="/staff/settings/apply">
+                Apply message
+              </Link>
+            )}
+            {hasPermission(principal, "applications.questions") && (
+              <Link className="vb-btn vb-btn-ghost" href="/staff/applications/questions">
+                Questions
+              </Link>
+            )}
+          </>
         }
       />
       <AutoRefresh seconds={5} />

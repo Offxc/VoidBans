@@ -54,6 +54,7 @@ export const ACTION_LABELS: Record<string, string> = {
   "settings.discord_webhook.update": "Discord webhook changed",
   "settings.icon.update": "Site icon changed",
   "settings.server_info.update": "Server details changed",
+  "settings.apply_message.update": "Apply message posted",
   "server.lockdown.enable": "Server locked down",
   "server.lockdown.disable": "Lockdown ended",
   "audit.export": "Audit log exported",

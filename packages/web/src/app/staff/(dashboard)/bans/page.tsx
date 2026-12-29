@@ -9,6 +9,7 @@ import { LocalTime } from "@/components/LocalTime";
 import { PunishmentStatus } from "@/components/PunishmentStatus";
 import { RevokeButton } from "@/components/RevokeButton";
 import { DeletePunishmentButton } from "@/components/DeletePunishmentButton";
+import { TYPE_LABELS } from "@/lib/punishment-labels";
 import { PageHeader } from "@/components/PageHeader";
 import { withBase } from "@/lib/base";
 
@@ -144,7 +145,7 @@ export default async function PunishmentsListPage({
                     {p.player.username}
                   </Link>
                 </td>
-                <td>{p.type}</td>
+                <td>{TYPE_LABELS[p.type] ?? p.type}</td>
                 <td style={{ maxWidth: 280 }}>{p.reason}</td>
                 <td>
                   <LocalTime iso={p.issuedAt.toISOString()} smart />

@@ -511,6 +511,27 @@ model ApplicationBot {
   installedAt    DateTime @default(now())
   problem        String?  @db.VarChar(1000)
   panelMessageId String?  @db.VarChar(32)
+  panelChannelId String?  @db.VarChar(32)
+  // [{ id, name, category, canPost }]: the channels the Apply message could go in.
+  channels       Json?
 
   @@map("application_bot")
+}
+
+// The message with the Apply button. One row ("apply"), written by the site and posted by the plugin.
+model ApplicationPanel {
+  id              String    @id @db.VarChar(16)
+  channelId       String    @db.VarChar(32)
+  title           String    @db.VarChar(256)
+  body            String    @db.Text
+  buttonLabel     String    @db.VarChar(80)
+  // Bumped each time staff press Post. The plugin copies it to handledRevision once it has tried.
+  revision        Int       @default(1)
+  handledRevision Int       @default(0)
+  postedAt        DateTime?
+  error           String?   @db.VarChar(500)
+  updatedByName   String?   @db.VarChar(64)
+  updatedAt       DateTime  @default(now())
+
+  @@map("application_panel")
 }

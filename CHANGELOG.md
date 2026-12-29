@@ -8,6 +8,18 @@ schema bumps the site, and the plugin too if it reads or writes the changed tabl
 The site shows its version in the footer, the staff sidebar and Settings. The plugin logs
 its version on startup and reports it to Settings > Plugin connection.
 
+## Site 0.13.0
+
+- **Settings > Apply message**: write the Discord message with the Apply button, choose its channel, and post or
+  update it. Needs VoidApply 0.2.0 and a database migration (`application_panel`, plus two columns on
+  `application_bot`).
+- The staff panel has its sidebar back, grouped into Members, Moderation and Settings, with counts of what is
+  waiting. Settings is split into a page for each thing instead of one long one.
+- The overview lists what needs attention. Applications show the answers beside the decision.
+- Staff pages end with one line instead of the whole site footer.
+- As part of another website, the browser icon is that website's.
+- `/api/me` returns the sidebar as `menu`.
+
 ## Site 0.12.0
 
 - As part of another website, the staff panel now looks like the rest of it: the same header and footer, and the

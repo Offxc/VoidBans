@@ -32,6 +32,11 @@ function actionKeyFor(type: Template["type"], hasDuration: boolean): string {
   return ACTION_KINDS.find((a) => a.type === type && a.hasDuration === hasDuration)?.key ?? ACTION_KINDS[0]!.key;
 }
 
+/** "Temp ban", "Mute" and so on: the same words as the buttons that made it. */
+function actionLabelFor(t: Template): string {
+  return ACTION_KINDS.find((a) => a.key === actionKeyFor(t.type, Boolean(t.defaultDuration)))!.label;
+}
+
 interface FormState {
   name: string;
   actionKey: string;
@@ -127,7 +132,7 @@ export function TemplateEditor({
         {templates.map((t) => (
           <div key={t.id} className="vb-card">
             <div style={{ fontWeight: 600, fontSize: 14 }}>{t.name}</div>
-            <div style={{ fontSize: 12, color: "var(--text-dim)", marginTop: 2 }}>{t.type}</div>
+            <div style={{ fontSize: 12, color: "var(--text-dim)", marginTop: 2 }}>{actionLabelFor(t)}</div>
             <div style={{ fontSize: 13, marginTop: 8 }}>{t.defaultReason}</div>
             <div style={{ fontSize: 12, color: "var(--text-dim)", marginTop: 8 }}>
               {t.defaultDuration ? formatDuration(t.defaultDuration) : "Permanent"} ·{" "}
@@ -150,7 +155,9 @@ export function TemplateEditor({
             )}
           </div>
         ))}
-        {templates.length === 0 && <p style={{ color: "var(--text-dim)", fontSize: 14 }}>No templates yet.</p>}
+        {templates.length === 0 && (
+          <p className="vb-empty">No templates yet. A template fills in the reason, length and appeal setting of a punishment in one click.</p>
+        )}
       </div>
 
       {canCreate && editingId === null && (

@@ -82,91 +82,94 @@ export default async function ApplicationPage({ params }: { params: { id: string
         </div>
       )}
 
-      <div className="vb-panel" style={{ padding: 20, marginBottom: 12 }}>
-        <dl className="vb-kv">
-          <dt>Discord ID</dt>
-          <dd>{application.discordId}</dd>
-          <dt>Discord account made</dt>
-          <dd>
-            <LocalTime iso={application.accountCreatedAt.toISOString()} />
-          </dd>
-          <dt>Region</dt>
-          <dd>{application.region}</dd>
-          <dt>Platform</dt>
-          <dd>{PLATFORM_LABELS[application.platform] ?? application.platform}</dd>
-          <dt>Sent</dt>
-          <dd>
-            <LocalTime iso={application.submittedAt.toISOString()} />
-          </dd>
-          {application.decidedByName && application.decidedAt && (
-            <>
-              <dt>Decided</dt>
-              <dd>
-                {application.decidedByName}, <LocalTime iso={application.decidedAt.toISOString()} />
-                {application.status === "APPROVED" && (application.completedAt ? "" : working ? " (being carried out)" : " (not finished)")}
-              </dd>
-            </>
-          )}
-          {application.reason && (
-            <>
-              <dt>Reason</dt>
-              <dd>{application.reason}</dd>
-            </>
-          )}
-        </dl>
-      </div>
-
-      {application.accounts.map((account) => (
-        <div key={account.id.toString()} className="vb-card" style={{ display: "flex", gap: 14, flexWrap: "wrap", marginBottom: 8 }}>
-          {account.uuid && <PlayerHead uuid={account.uuid} size={40} />}
-          <div style={{ flex: 1, minWidth: 200, display: "flex", flexDirection: "column", gap: 8 }}>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-              {account.uuid && canViewPlayers && account.confirmed ? (
-                <Link href={`/staff/players/${account.uuid}`}>
-                  <strong>{account.username}</strong>
-                </Link>
-              ) : (
-                <strong>{account.username}</strong>
-              )}
-              <span className="vb-pill vb-pill-neutral">{account.edition === "JAVA" ? "Java" : "Bedrock"}</span>
-              {!account.uuid && (
-                <span className="vb-pill vb-pill-warn">{account.edition === "BEDROCK" ? "Picked up when they join" : "Not checked yet"}</span>
-              )}
-              {uuidsOf([account]).some((u) => banned.has(u)) && <span className="vb-pill vb-pill-danger">Has an active ban</span>}
-              {account.uuid && application.status === "APPROVED" && (
-                <span className={`vb-pill ${hasJoined(account, joined) ? "vb-pill-success" : "vb-pill-neutral"}`}>
-                  {hasJoined(account, joined) ? "Has joined" : "Not joined yet"}
-                </span>
-              )}
+      <div className="vb-detail">
+        <div>
+          {application.accounts.map((account) => (
+            <div key={account.id.toString()} className="vb-card" style={{ display: "flex", gap: 14, flexWrap: "wrap", marginBottom: 8 }}>
+              {account.uuid && <PlayerHead uuid={account.uuid} size={40} />}
+              <div style={{ flex: 1, minWidth: 200, display: "flex", flexDirection: "column", gap: 8 }}>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                  {account.uuid && canViewPlayers && account.confirmed ? (
+                    <Link href={`/staff/players/${account.uuid}`}>
+                      <strong>{account.username}</strong>
+                    </Link>
+                  ) : (
+                    <strong>{account.username}</strong>
+                  )}
+                  <span className="vb-pill vb-pill-neutral">{account.edition === "JAVA" ? "Java" : "Bedrock"}</span>
+                  {!account.uuid && (
+                    <span className="vb-pill vb-pill-warn">{account.edition === "BEDROCK" ? "Picked up when they join" : "Not checked yet"}</span>
+                  )}
+                  {uuidsOf([account]).some((u) => banned.has(u)) && <span className="vb-pill vb-pill-danger">Has an active ban</span>}
+                  {account.uuid && application.status === "APPROVED" && (
+                    <span className={`vb-pill ${hasJoined(account, joined) ? "vb-pill-success" : "vb-pill-neutral"}`}>
+                      {hasJoined(account, joined) ? "Has joined" : "Not joined yet"}
+                    </span>
+                  )}
+                </div>
+                {account.uuid && <div style={{ fontSize: 11.5, color: "var(--text-faint)", fontFamily: "ui-monospace, monospace" }}>{account.uuid}</div>}
+                {account.linkedName && (
+                  <div style={{ fontSize: 12.5, color: "var(--text-dim)" }}>
+                    Linked to the Java account {account.linkedName}, which they join as. Both are whitelisted.
+                  </div>
+                )}
+                {account.refusedAt && (
+                  <div className="vb-whitelist-error">
+                    {account.refusedName} was turned away at the server, <LocalTime iso={account.refusedAt.toISOString()} smart />
+                  </div>
+                )}
+                {open && canReview && (
+                  <ApplicationUsername id={id} edition={account.edition} username={account.username} requested={account.requestedUsername} />
+                )}
+              </div>
             </div>
-            {account.uuid && <div style={{ fontSize: 11.5, color: "var(--text-faint)", fontFamily: "ui-monospace, monospace" }}>{account.uuid}</div>}
-            {account.linkedName && (
-              <div style={{ fontSize: 12.5, color: "var(--text-dim)" }}>
-                Linked to the Java account {account.linkedName}, which they join as. Both are whitelisted.
+          ))}
+          <div className="vb-panel" style={{ padding: "18px 20px 4px", marginTop: 12 }}>
+            {answersOf(application).map((a, i) => (
+              <div key={i} style={{ marginBottom: 14 }}>
+                <div style={{ fontSize: 12.5, color: "var(--text-faint)" }}>{a.question}</div>
+                <div style={{ fontSize: 14.5, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{a.answer || "(left blank)"}</div>
               </div>
-            )}
-            {account.refusedAt && (
-              <div className="vb-whitelist-error">
-                {account.refusedName} was turned away at the server, <LocalTime iso={account.refusedAt.toISOString()} smart />
-              </div>
-            )}
-            {open && canReview && (
-              <ApplicationUsername id={id} edition={account.edition} username={account.username} requested={account.requestedUsername} />
-            )}
+            ))}
           </div>
         </div>
-      ))}
-
-      <div className="vb-panel" style={{ padding: 20, margin: "12px 0" }}>
-        {answersOf(application).map((a, i) => (
-          <div key={i} style={{ marginBottom: 14 }}>
-            <div style={{ fontSize: 12.5, color: "var(--text-faint)" }}>{a.question}</div>
-            <div style={{ fontSize: 14.5, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{a.answer || "(left blank)"}</div>
+        <aside className="vb-detail-side">
+          <div className="vb-panel" style={{ padding: 18 }}>
+            <dl className="vb-kv">
+              <dt>Discord ID</dt>
+              <dd>{application.discordId}</dd>
+              <dt>Discord account made</dt>
+              <dd>
+                <LocalTime iso={application.accountCreatedAt.toISOString()} />
+              </dd>
+              <dt>Region</dt>
+              <dd>{application.region}</dd>
+              <dt>Platform</dt>
+              <dd>{PLATFORM_LABELS[application.platform] ?? application.platform}</dd>
+              <dt>Sent</dt>
+              <dd>
+                <LocalTime iso={application.submittedAt.toISOString()} />
+              </dd>
+              {application.decidedByName && application.decidedAt && (
+                <>
+                  <dt>Decided</dt>
+                  <dd>
+                    {application.decidedByName}, <LocalTime iso={application.decidedAt.toISOString()} />
+                    {application.status === "APPROVED" && (application.completedAt ? "" : working ? " (being carried out)" : " (not finished)")}
+                  </dd>
+                </>
+              )}
+              {application.reason && (
+                <>
+                  <dt>Reason</dt>
+                  <dd>{application.reason}</dd>
+                </>
+              )}
+            </dl>
           </div>
-        ))}
+          {application.status === "PENDING" && canReview && <ApplicationDecision id={id} />}
+        </aside>
       </div>
-
-      {application.status === "PENDING" && canReview && <ApplicationDecision id={id} />}
     </div>
   );
 }

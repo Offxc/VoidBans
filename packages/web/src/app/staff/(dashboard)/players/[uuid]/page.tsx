@@ -1,3 +1,4 @@
+import { TYPE_LABELS } from "@/lib/punishment-labels";
 import { recordDenied } from "@/lib/audit";
 import { redirect, notFound } from "next/navigation";
 import { getStaffPrincipal } from "@/lib/auth";
@@ -269,7 +270,7 @@ export default async function PlayerProfilePage({ params }: { params: { uuid: st
                       {p.publicBanId}
                     </a>
                     <strong style={{ fontSize: 13.5 }}>
-                      {p.type}
+                      {TYPE_LABELS[p.type] ?? p.type}
                       {p.ipBanned && <span style={{ color: "var(--text-dim)", fontWeight: 400 }}> +IP</span>}
                     </strong>
                     <PunishmentStatus

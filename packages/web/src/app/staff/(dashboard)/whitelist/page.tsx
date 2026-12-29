@@ -52,7 +52,7 @@ export default async function WhitelistPage() {
           <p style={{ color: "var(--text-dim)", fontSize: 14, margin: 0 }}>Nobody is on the whitelist yet.</p>
         </div>
       ) : (
-        <ul className="vb-whitelist">
+        <ul className="vb-whitelist vb-whitelist-grid">
           {entries.map((e) => {
             const pending = e.appliedAt === null;
             return (

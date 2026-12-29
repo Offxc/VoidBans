@@ -3,13 +3,13 @@ import { getStaffPrincipal, signedIn } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getSiteIconUrl } from "@/lib/site-icon";
 import { isRulesPageEnabled } from "@/lib/rules";
-import { staffTabs } from "@/lib/staff-tabs";
+import { staffMenu, withSuggestions } from "@/lib/staff-menu";
 import { sharedPerson, sharedSignIn } from "@/lib/shared-signin";
 import { getLockdown } from "@/lib/lockdown";
 import { StaffNav } from "@/components/StaffNav";
-import { StaffTabs, type StaffTabLink } from "@/components/StaffTabs";
 import { PART_OF_SITE, SiteHeader } from "@/components/SiteShell";
-import { MainFooter, Starfield } from "@/components/MainShell";
+import { StaffFooter } from "@/components/StaffFooter";
+import { Starfield } from "@/components/MainShell";
 import Link from "next/link";
 
 export default async function StaffDashboardLayout({ children }: { children: React.ReactNode }) {
@@ -36,7 +36,7 @@ export default async function StaffDashboardLayout({ children }: { children: Rea
     redirect("/staff/link-account");
   }
 
-  const [tabs, lockdown] = await Promise.all([staffTabs(principal), getLockdown()]);
+  const [menu, lockdown] = await Promise.all([staffMenu(principal), getLockdown()]);
 
   const banners = (
     <>
@@ -57,26 +57,21 @@ export default async function StaffDashboardLayout({ children }: { children: Rea
     </>
   );
 
-  // As part of the main site: its header and footer, with the panel's pages in a row under the header.
+  // As part of the main site: its header, with the panel's sidebar under it. A one-line
+  // footer rather than the site's full one, which would bury the tools.
   if (PART_OF_SITE) {
     const [person, rulesEnabled] = await Promise.all([sharedPerson(), isRulesPageEnabled()]);
-    const items: StaffTabLink[] = [...tabs];
-    // Whoever runs the suggestion board gets its admin pages here too.
     const sharedPath = sharedSignIn()?.path;
-    if (person?.isOwner && sharedPath) {
-      const at = items.findIndex((t) => t.href === "/staff/audit" || t.href === "/staff/settings");
-      items.splice(at === -1 ? items.length : at, 0, { href: `${sharedPath}/admin`, label: "Suggestions", outside: true });
-    }
     return (
-      <div className="vb-site vb-part">
+      <div className="vb-shell vb-part">
         <Starfield />
         <SiteHeader />
-        <main className="vb-staff">
-          <StaffTabs items={items} />
+        <StaffNav groups={person?.isOwner && sharedPath ? withSuggestions(menu, sharedPath) : menu} />
+        <div className="vb-shell-main">
           {banners}
-          {children}
-        </main>
-        <MainFooter year={new Date().getFullYear()} rulesEnabled={rulesEnabled} />
+          <main className="vb-main">{children}</main>
+          <StaffFooter rulesEnabled={rulesEnabled} />
+        </div>
       </div>
     );
   }
@@ -85,8 +80,8 @@ export default async function StaffDashboardLayout({ children }: { children: Rea
     <div className="vb-shell">
       <StaffNav
         sharedPath={sharedSignIn()?.path ?? ""}
-        items={tabs}
-        iconUrl={await getSiteIconUrl()}
+        groups={menu}
+        brand={{ iconUrl: await getSiteIconUrl() }}
         user={{
           username: principal.username,
           discordId: principal.discordId,
