@@ -41,7 +41,6 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
           <nav className="vb-subnav" aria-label="Ban appeals">
             <Link href="/">Punishment lookup</Link>
             {rulesEnabled && <Link href="/rules">Rulebook</Link>}
-            <Link href="/staff">Staff</Link>
           </nav>
           {children}
         </main>

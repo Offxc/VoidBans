@@ -8,6 +8,11 @@ schema bumps the site, and the plugin too if it reads or writes the changed tabl
 The site shows its version in the footer, the staff sidebar and Settings. The plugin logs
 its version on startup and reports it to Settings > Plugin connection.
 
+## Site 0.10.1
+
+- When the site is part of another website, the ban pages no longer show a Staff button. Staff use "Staff panel" in
+  the account menu.
+
 ## Site 0.10.0 / Plugin 0.8.0
 
 Site
