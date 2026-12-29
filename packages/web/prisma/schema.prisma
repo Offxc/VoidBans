@@ -325,6 +325,8 @@ model StaffUser {
   isOwner       Boolean  @default(false)
   // Picked by the owner for the whitelist, on top of what their roles allow.
   canWhitelist  Boolean  @default(false)
+  // The same, for editing the application questions.
+  canEditQuestions Boolean @default(false)
   lastLoginAt   DateTime?
   // Self-linked Minecraft account, required before the dashboard is
   // usable (enforced at /staff/link-account), this is what lets the
@@ -417,4 +419,98 @@ model SiteSetting {
   value Json
 
   @@map("site_settings")
+}
+
+// Membership applications. The VoidApply plugin's Discord bot creates them;
+// staff decide them here or in Discord.
+model Application {
+  id               BigInt    @id @default(autoincrement())
+  discordId        String    @db.VarChar(32)
+  discordName      String    @db.VarChar(64)
+  accountCreatedAt DateTime
+  region           String    @db.VarChar(32)
+  // JAVA | BEDROCK | BOTH
+  platform         String    @db.VarChar(8)
+  // [{ question, answer }], worded as it was asked.
+  answers          Json
+  // PENDING | APPROVED | DENIED | CANCELLED
+  status           String    @default("PENDING") @db.VarChar(16)
+  submittedAt      DateTime  @default(now())
+  decidedById      String?   @db.VarChar(32)
+  decidedByName    String?   @db.VarChar(64)
+  decidedAt        DateTime?
+  reason           String?   @db.VarChar(500)
+  // Bumped by every change. The plugin copies it to handledRevision once it has acted.
+  revision         Int       @default(1)
+  handledRevision  Int       @default(0)
+  // Set when an approved applicant is whitelisted and has their roles.
+  completedAt      DateTime?
+  problem          String?   @db.VarChar(500)
+  alertedProblem   String?   @db.VarChar(500)
+  notifiedAt       DateTime?
+  dmFailed         Boolean   @default(false)
+  staffMessageIds  String?   @db.VarChar(500)
+  staffPostHash    String?   @db.VarChar(64)
+
+  accounts ApplicationAccount[]
+
+  @@index([discordId])
+  @@index([status])
+  @@map("applications")
+}
+
+model ApplicationAccount {
+  id                BigInt    @id @default(autoincrement())
+  applicationId     BigInt
+  // JAVA | BEDROCK
+  edition           String    @db.VarChar(8)
+  username          String    @db.VarChar(32)
+  // Null until the username has been looked up.
+  uuid              String?   @db.Char(36)
+  // The account the plugin last whitelisted for this row, so it can take it off again.
+  appliedUuid       String?   @db.Char(36)
+  confirmed         Boolean   @default(false)
+  writtenAt         DateTime?
+  // The Java account a Bedrock player has linked through Floodgate. They join as it, so it is whitelisted too.
+  linkedUuid        String?   @db.Char(36)
+  linkedName        String?   @db.VarChar(32)
+  appliedLinkedUuid String?   @db.Char(36)
+  // A correction the applicant asked for, waiting for staff.
+  requestedUsername String?   @db.VarChar(32)
+  requestedUuid     String?   @db.Char(36)
+  requestedLinkedUuid String? @db.Char(36)
+  requestedLinkedName String? @db.VarChar(32)
+  refusedName       String?   @db.VarChar(32)
+  refusedAt         DateTime?
+  refusedAlertedAt  DateTime?
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@unique([applicationId, edition])
+  @@index([uuid])
+  @@map("application_accounts")
+}
+
+model ApplicationQuestion {
+  id          BigInt  @id @default(autoincrement())
+  label       String  @db.VarChar(45)
+  description String? @db.VarChar(100)
+  // SHORT | PARAGRAPH | YES_NO | AGREE
+  type        String  @db.VarChar(16)
+  required    Boolean @default(true)
+  sortOrder   Int     @default(0)
+
+  @@map("application_questions")
+}
+
+// One row, written by the plugin, so the site can say when the bot is away.
+model ApplicationBot {
+  id             String   @id @db.VarChar(64)
+  version        String   @db.VarChar(32)
+  lastSeenAt     DateTime @default(now())
+  installedAt    DateTime @default(now())
+  problem        String?  @db.VarChar(1000)
+  panelMessageId String?  @db.VarChar(32)
+
+  @@map("application_bot")
 }

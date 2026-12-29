@@ -120,6 +120,7 @@ async function principalFor(discordId: string, shared: SharedPerson | null): Pro
   // Added after the check above: being picked for the whitelist doesn't keep
   // someone on staff once their roles are gone.
   if (staffUser.canWhitelist) permissions.add("players.whitelist");
+  if (staffUser.canEditQuestions) permissions.add("applications.questions");
 
   return {
     discordId: staffUser.discordId,

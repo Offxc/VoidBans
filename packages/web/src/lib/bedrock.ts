@@ -10,6 +10,21 @@ export const bedrockPrefix = (): string => process.env.BEDROCK_PREFIX || ".";
 
 export const isBedrockName = (name: string): boolean => name.startsWith(bedrockPrefix());
 
+/**
+ * The Java account a Bedrock player has linked with GeyserMC's global linking.
+ * A linked player joins as that account, so it is the one the whitelist checks.
+ */
+export async function resolveBedrockLink(uuid: string): Promise<MojangProfile | null> {
+  const xuid = BigInt(`0x${uuid.replace(/-/g, "")}`).toString();
+  const res = await fetch(`https://api.geysermc.org/v2/link/bedrock/${xuid}`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) throw new Error(`GeyserMC API returned ${res.status}`);
+  const body: { java_id?: string; java_name?: string } = await res.json();
+  return body.java_id && body.java_name ? { uuid: normalizeUuid(body.java_id), username: body.java_name } : null;
+}
+
 /** Gamertags are letters, numbers and spaces; Floodgate shows the spaces as underscores. */
 export async function resolveBedrockGamertag(input: string): Promise<MojangProfile | null> {
   const prefix = bedrockPrefix();

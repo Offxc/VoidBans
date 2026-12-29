@@ -8,6 +8,15 @@ schema bumps the site, and the plugin too if it reads or writes the changed tabl
 The site shows its version in the footer, the staff sidebar and Settings. The plugin logs
 its version on startup and reports it to Settings > Plugin connection.
 
+## Site 0.11.0
+
+- Applications: a new staff page for Discord membership applications sent to the VoidApply plugin. Approve or deny,
+  correct a username, retry a failed step, and see what needs attention. Decisions made in Discord show here.
+- Application questions can be added, edited, reordered and previewed under Applications > Questions, by the owner
+  and whoever is picked under **Settings > Application questions access**.
+- New permissions: View applications, Approve and deny applications, Edit application questions.
+- A Bedrock player's linked Java account is looked up and recorded.
+
 ## Site 0.10.1
 
 - When the site is part of another website, the ban pages no longer show a Staff button. Staff use "Staff panel" in

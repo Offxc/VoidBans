@@ -18,8 +18,16 @@ interface Person {
   through: string | null;
 }
 
-/** Who may open the Whitelist page. A tick saves straight away. */
-export function WhitelistAccessEditor({ roles, people }: { roles: Role[]; people: Person[] }) {
+/** Who is let into one part of the panel, by role or by person. A tick saves straight away. */
+export function WhitelistAccessEditor({
+  roles,
+  people,
+  endpoint = "/api/staff/settings/whitelist-access",
+}: {
+  roles: Role[];
+  people: Person[];
+  endpoint?: string;
+}) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +36,7 @@ export function WhitelistAccessEditor({ roles, people }: { roles: Role[]; people
     setSaving(true);
     setError(null);
     try {
-      const res = await fetch(withBase("/api/staff/settings/whitelist-access"), {
+      const res = await fetch(withBase(endpoint), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),

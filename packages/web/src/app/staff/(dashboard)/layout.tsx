@@ -42,6 +42,11 @@ export default async function StaffDashboardLayout({ children }: { children: Rea
     { href: "/staff/bans", label: "Punishments", show: hasPermission(principal, "bans.view") },
     { href: "/staff/appeals", label: "Appeals", show: hasPermission(principal, "appeals.view") },
     { href: "/staff/players", label: "Players", show: hasPermission(principal, "players.view_roster") },
+    {
+      href: "/staff/applications",
+      label: "Applications",
+      show: (["applications.view", "applications.review", "applications.questions"] as const).some((key) => hasPermission(principal, key)),
+    },
     { href: "/staff/whitelist", label: "Whitelist", show: hasPermission(principal, "players.whitelist") },
     {
       href: "/staff/templates",

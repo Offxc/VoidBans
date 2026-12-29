@@ -51,6 +51,13 @@ export default async function SettingsPage() {
     const through = theirs.find((r) => r.permissions.some((p) => p.permissionKey === "players.whitelist"));
     return [{ discordId: user.discordId, name: user.username, picked: user.canWhitelist, through: through?.displayName ?? null }];
   });
+  const editors = staffUsers.flatMap((user) => {
+    const held = Array.isArray(user.discordRoles) ? (user.discordRoles as string[]) : [];
+    const theirs = roles.filter((r) => held.includes(r.discordRoleId) && r.permissions.length > 0);
+    if (theirs.length === 0) return [];
+    const through = theirs.find((r) => r.permissions.some((p) => p.permissionKey === "applications.questions"));
+    return [{ discordId: user.discordId, name: user.username, picked: user.canEditQuestions, through: through?.displayName ?? null }];
+  });
 
   return (
     <div>
@@ -85,6 +92,18 @@ export default async function SettingsPage() {
             allowed: r.permissions.some((p) => p.permissionKey === "players.whitelist"),
           }))}
           people={staff}
+        />
+      </SettingSection>
+
+      <SettingSection title="Application questions access" desc="Who can edit the questions under Applications. You always can.">
+        <WhitelistAccessEditor
+          endpoint="/api/staff/settings/question-access"
+          roles={roles.map((r) => ({
+            id: r.id.toString(),
+            name: r.displayName,
+            allowed: r.permissions.some((p) => p.permissionKey === "applications.questions"),
+          }))}
+          people={editors}
         />
       </SettingSection>
 

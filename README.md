@@ -226,6 +226,13 @@ deploy/
   repair-sessions.sql             One-off fix for sessions damaged by plugin 0.2.0
 ```
 
+## Applications
+
+Discord membership applications, collected by the separate VoidApply plugin, which shares this database. Staff review
+them under **Applications** or with the buttons in Discord. Approving whitelists through the same table as the
+Whitelist page, so the VoidBans plugin applies it. Give roles **View applications** and **Approve and deny
+applications** under Settings > Roles; the Approve and Deny buttons in Discord follow the same rule.
+
 ## Whitelist
 
 The site's Whitelist page adds players to the server's own whitelist and takes them off. The plugin applies each
