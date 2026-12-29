@@ -21,6 +21,10 @@ export interface SharedPerson {
   name: string;
   avatarHash: string | null;
   avatarUrl: string;
+  /** Whether they run the other app. */
+  isOwner: boolean;
+  /** Its notices they haven't read. */
+  unread: number;
 }
 
 export function sharedSignIn(): SharedSignIn | null {
@@ -39,7 +43,7 @@ const cache = new Map<string, { at: number; person: SharedPerson | null }>();
 
 /** The answer is treated as untrusted: anything that isn't the expected shape counts as signed out. */
 function parsePerson(key: string, body: unknown): SharedPerson | null {
-  const data = (body ?? {}) as { signedIn?: unknown; discordId?: unknown; name?: unknown; avatarUrl?: unknown };
+  const data = (body ?? {}) as { signedIn?: unknown; discordId?: unknown; name?: unknown; avatarUrl?: unknown; isOwner?: unknown; unread?: unknown };
   if (data.signedIn !== true || typeof data.discordId !== "string" || !/^\d{17,20}$/.test(data.discordId)) return null;
   const avatarUrl =
     typeof data.avatarUrl === "string" && data.avatarUrl.startsWith("https://cdn.discordapp.com/") ? data.avatarUrl : "";
@@ -49,6 +53,8 @@ function parsePerson(key: string, body: unknown): SharedPerson | null {
     name: (typeof data.name === "string" && data.name ? data.name : "Discord user").slice(0, 64),
     avatarHash: /\/avatars\/\d+\/([a-z0-9_]{1,64})\./i.exec(avatarUrl)?.[1] ?? null,
     avatarUrl,
+    isOwner: data.isOwner === true,
+    unread: Math.max(0, Math.min(99, Math.trunc(Number(data.unread)) || 0)),
   };
 }
 

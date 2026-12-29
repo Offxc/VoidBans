@@ -8,6 +8,15 @@ schema bumps the site, and the plugin too if it reads or writes the changed tabl
 The site shows its version in the footer, the staff sidebar and Settings. The plugin logs
 its version on startup and reports it to Settings > Plugin connection.
 
+## Site 0.12.0
+
+- As part of another website, the staff panel now looks like the rest of it: the same header and footer, and the
+  panel's pages in one row under the header instead of a sidebar. Whoever runs the suggestion board gets its admin
+  pages there too, as a Suggestions tab.
+- One "Staff panel" link in the account menu for everyone who can use it.
+- Settings is much shorter: compact cards in two columns.
+- `/api/me` also lists the pages the person may open.
+
 ## Site 0.11.0
 
 - Applications: a new staff page for Discord membership applications sent to the VoidApply plugin. Approve or deny,

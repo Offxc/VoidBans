@@ -63,17 +63,18 @@ export default async function SettingsPage() {
     <div>
       <PageHeader title="Settings" meta={`Site v${APP_VERSION}`} />
 
+      <div className="vb-settings">
       <SettingSection
         title="Plugin connection"
         desc="Servers running the plugin against this database. Each reports in every 30 seconds."
-        bare
+        wide
       >
-        <div className="vb-panel" style={{ padding: 20, overflowX: "auto" }}>
+        <div style={{ overflowX: "auto" }}>
           <PluginConnection />
         </div>
       </SettingSection>
 
-      <SettingSection title="Roles & permissions" desc="Map Discord roles to what they can see and do. Re-checked on every login.">
+      <SettingSection title="Roles & permissions" desc="Map Discord roles to what they can see and do. Re-checked on every login." wide>
         <RolePermissionEditor
           roles={roles.map((r) => ({
             id: r.id.toString(),
@@ -130,7 +131,7 @@ export default async function SettingsPage() {
         <DiscordWebhookEditor url={webhookConfig.url} events={webhookConfig.events} />
       </SettingSection>
 
-      <SettingSection title="Integrations" desc="Turning one off hides it everywhere without deleting recorded data." bare>
+      <SettingSection title="Integrations" desc="Turning one off hides it everywhere without deleting recorded data.">
         <IntegrationsEditor vulcanEnabled={vulcanEnabled} />
       </SettingSection>
 
@@ -141,6 +142,7 @@ export default async function SettingsPage() {
       <SettingSection title="Site icon" desc="A direct i.postimg.cc image link, 256×256 preferred.">
         <SiteIconEditor iconUrl={iconUrl} />
       </SettingSection>
+      </div>
     </div>
   );
 }
@@ -148,23 +150,19 @@ export default async function SettingsPage() {
 function SettingSection({
   title,
   desc,
-  bare,
+  wide,
   children,
 }: {
   title: string;
   desc: string;
-  bare?: boolean;
+  wide?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <section className="vb-setting">
-      <div>
-        <h2 className="vb-setting-title">{title}</h2>
-        <p className="vb-setting-desc">{desc}</p>
-      </div>
-      <div className="vb-setting-body">
-        {bare ? children : <div className="vb-panel" style={{ padding: 20 }}>{children}</div>}
-      </div>
+    <section className={wide ? "vb-setting vb-setting-wide" : "vb-setting"}>
+      <h2 className="vb-setting-title">{title}</h2>
+      <p className="vb-setting-desc">{desc}</p>
+      {children}
     </section>
   );
 }

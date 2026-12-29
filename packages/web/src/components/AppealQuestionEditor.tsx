@@ -75,7 +75,7 @@ export function AppealQuestionEditor({ questions }: { questions: Question[] }) {
   }
 
   return (
-    <div style={{ marginTop: 16 }}>
+    <div>
       {questions.map((q) =>
         editingId === q.id ? (
           <div key={q.id} className="vb-card" style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 8 }}>
@@ -100,12 +100,13 @@ export function AppealQuestionEditor({ questions }: { questions: Question[] }) {
             style={{
               display: "flex",
               alignItems: "center",
-              gap: 10,
-              marginBottom: 8,
+              flexWrap: "wrap",
+              gap: 6,
+              marginBottom: 6,
               opacity: q.active ? 1 : 0.5,
             }}
           >
-            <span style={{ flex: 1, fontSize: 14 }}>{q.prompt}</span>
+            <span style={{ flex: "1 1 180px", fontSize: 13.5 }}>{q.prompt}</span>
             {q.required && <span className="vb-pill vb-pill-neutral">required</span>}
             <button onClick={() => startEdit(q)} className="vb-btn vb-btn-ghost" style={{ padding: "6px 12px", fontSize: 12 }}>
               Edit
@@ -125,7 +126,7 @@ export function AppealQuestionEditor({ questions }: { questions: Question[] }) {
         ),
       )}
 
-      <div style={{ display: "flex", gap: 8, marginTop: 12, alignItems: "center" }}>
+      <div style={{ display: "flex", gap: 8, marginTop: 8, alignItems: "center" }}>
         <input
           className="vb-input"
           value={newPrompt}

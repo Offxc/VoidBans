@@ -38,7 +38,7 @@ export function ServerInfoEditor({ name, address, discordInvite }: { name: strin
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       <label className="vb-field">
         Server name
         <input className="vb-input" value={values.name} maxLength={48} onChange={(e) => set("name", e.target.value)} />

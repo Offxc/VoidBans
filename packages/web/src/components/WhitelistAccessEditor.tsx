@@ -50,13 +50,13 @@ export function WhitelistAccessEditor({
     }
   }
 
-  const row = { display: "flex", alignItems: "center", gap: 10, fontSize: 13.5, padding: "6px 4px", minHeight: 36 };
-  const box = { width: 16, height: 16, flexShrink: 0 };
-  const heading = { margin: "0 0 6px", fontSize: 13, fontWeight: 600 };
+  const row = { display: "flex", alignItems: "center", gap: 8, fontSize: 13, padding: "2px 0" };
+  const box = { width: 14, height: 14, flexShrink: 0 };
+  const heading = { margin: "0 0 4px", fontSize: 12.5, fontWeight: 600 };
   const none = { color: "var(--text-dim)", fontSize: 13, margin: 0 };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       <div>
         <h3 style={heading}>Whole roles</h3>
         {roles.length === 0 && <p style={none}>Add a role under Roles &amp; permissions first.</p>}

@@ -17,14 +17,16 @@ export const PART_OF_SITE = BASE_PATH !== "";
 export async function SiteHeader() {
   const [principal, person] = await Promise.all([getStaffPrincipal(), sharedPerson()]);
   let viewer: Viewer | null = null;
+  const shared = { ownsBoard: person?.isOwner ?? false, unread: person?.unread ?? 0 };
   if (principal) {
     viewer = {
       name: principal.username,
       avatarUrl: discordAvatarUrl(principal.discordId, principal.avatarHash, 64),
       isStaff: true,
+      ...shared,
     };
   } else if (person) {
-    viewer = { name: person.name, avatarUrl: person.avatarUrl, isStaff: false };
+    viewer = { name: person.name, avatarUrl: person.avatarUrl, isStaff: false, ...shared };
   }
   return <MainHeader viewer={viewer} sharedPath={sharedSignIn()?.path ?? ""} nonce={headers().get("x-nonce") ?? undefined} />;
 }

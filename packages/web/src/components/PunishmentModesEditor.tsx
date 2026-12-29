@@ -31,7 +31,7 @@ export function PunishmentModesEditor({
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13.5 }}>
         <input type="checkbox" checked={templatesEnabled} onChange={(e) => setTemplatesEnabled(e.target.checked)} />
         Templates

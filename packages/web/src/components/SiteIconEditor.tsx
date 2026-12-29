@@ -31,7 +31,7 @@ export function SiteIconEditor({ iconUrl }: { iconUrl: string | null }) {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
         {iconUrl && (
           // eslint-disable-next-line @next/next/no-img-element

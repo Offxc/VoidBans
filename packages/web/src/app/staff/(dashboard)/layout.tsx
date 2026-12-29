@@ -1,14 +1,15 @@
 import { redirect } from "next/navigation";
 import { getStaffPrincipal, signedIn } from "@/lib/auth";
-import { hasPermission } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { getSiteIconUrl } from "@/lib/site-icon";
-import { getPunishmentModes } from "@/lib/punishment-modes";
+import { isRulesPageEnabled } from "@/lib/rules";
+import { staffTabs } from "@/lib/staff-tabs";
+import { sharedPerson, sharedSignIn } from "@/lib/shared-signin";
 import { getLockdown } from "@/lib/lockdown";
 import { StaffNav } from "@/components/StaffNav";
+import { StaffTabs, type StaffTabLink } from "@/components/StaffTabs";
 import { PART_OF_SITE, SiteHeader } from "@/components/SiteShell";
-import { Starfield } from "@/components/MainShell";
-import { sharedSignIn } from "@/lib/shared-signin";
+import { MainFooter, Starfield } from "@/components/MainShell";
 import Link from "next/link";
 
 export default async function StaffDashboardLayout({ children }: { children: React.ReactNode }) {
@@ -35,48 +36,57 @@ export default async function StaffDashboardLayout({ children }: { children: Rea
     redirect("/staff/link-account");
   }
 
-  const [iconUrl, punishmentModes, lockdown] = await Promise.all([getSiteIconUrl(), getPunishmentModes(), getLockdown()]);
+  const [tabs, lockdown] = await Promise.all([staffTabs(principal), getLockdown()]);
 
-  const nav = [
-    { href: "/staff/overview", label: "Overview", show: true },
-    { href: "/staff/bans", label: "Punishments", show: hasPermission(principal, "bans.view") },
-    { href: "/staff/appeals", label: "Appeals", show: hasPermission(principal, "appeals.view") },
-    { href: "/staff/players", label: "Players", show: hasPermission(principal, "players.view_roster") },
-    {
-      href: "/staff/applications",
-      label: "Applications",
-      show: (["applications.view", "applications.review", "applications.questions"] as const).some((key) => hasPermission(principal, key)),
-    },
-    { href: "/staff/whitelist", label: "Whitelist", show: hasPermission(principal, "players.whitelist") },
-    {
-      href: "/staff/templates",
-      label: "Templates",
-      show: hasPermission(principal, "templates.view") && punishmentModes.templatesEnabled,
-    },
-    {
-      href: "/staff/rules",
-      label: "Rules",
-      show: hasPermission(principal, "rules.view") && punishmentModes.rulesEnabled,
-    },
-    { href: "/staff/audit", label: "Audit log", show: hasPermission(principal, "audit.view") },
-    // Owner-only, not permission-gated, /staff/settings itself redirects
-    // any non-owner regardless, so showing this to a non-owner would just
-    // be a nav link that bounces them straight back.
-    { href: "/staff/settings", label: "Settings", show: principal.isOwner },
-  ].filter((item) => item.show);
+  const banners = (
+    <>
+      {lockdown.enabled && (
+        <div className="vb-banner">
+          <span>
+            The server is locked down{lockdown.by ? ` by ${lockdown.by}` : ""}. Only staff can be online.
+          </span>
+          <Link href="/staff/overview">Manage</Link>
+        </div>
+      )}
+      {!staffUser?.minecraftUuid && (
+        <div className="vb-banner">
+          <span>Your Minecraft account isn&apos;t linked yet.</span>
+          <Link href="/staff/link-account">Link it now</Link>
+        </div>
+      )}
+    </>
+  );
+
+  // As part of the main site: its header and footer, with the panel's pages in a row under the header.
+  if (PART_OF_SITE) {
+    const [person, rulesEnabled] = await Promise.all([sharedPerson(), isRulesPageEnabled()]);
+    const items: StaffTabLink[] = [...tabs];
+    // Whoever runs the suggestion board gets its admin pages here too.
+    const sharedPath = sharedSignIn()?.path;
+    if (person?.isOwner && sharedPath) {
+      const at = items.findIndex((t) => t.href === "/staff/audit" || t.href === "/staff/settings");
+      items.splice(at === -1 ? items.length : at, 0, { href: `${sharedPath}/admin`, label: "Suggestions", outside: true });
+    }
+    return (
+      <div className="vb-site vb-part">
+        <Starfield />
+        <SiteHeader />
+        <main className="vb-staff">
+          <StaffTabs items={items} />
+          {banners}
+          {children}
+        </main>
+        <MainFooter year={new Date().getFullYear()} rulesEnabled={rulesEnabled} />
+      </div>
+    );
+  }
 
   return (
-    <div className={PART_OF_SITE ? "vb-shell vb-part" : "vb-shell"}>
-      {PART_OF_SITE && (
-        <>
-          <Starfield />
-          <SiteHeader />
-        </>
-      )}
+    <div className="vb-shell">
       <StaffNav
         sharedPath={sharedSignIn()?.path ?? ""}
-        items={nav}
-        iconUrl={iconUrl}
+        items={tabs}
+        iconUrl={await getSiteIconUrl()}
         user={{
           username: principal.username,
           discordId: principal.discordId,
@@ -85,20 +95,7 @@ export default async function StaffDashboardLayout({ children }: { children: Rea
         }}
       />
       <div className="vb-shell-main">
-        {lockdown.enabled && (
-          <div className="vb-banner">
-            <span>
-              The server is locked down{lockdown.by ? ` by ${lockdown.by}` : ""}. Only staff can be online.
-            </span>
-            <Link href="/staff/overview">Manage</Link>
-          </div>
-        )}
-        {!staffUser?.minecraftUuid && (
-          <div className="vb-banner">
-            <span>Your Minecraft account isn&apos;t linked yet.</span>
-            <Link href="/staff/link-account">Link it now</Link>
-          </div>
-        )}
+        {banners}
         <main className="vb-main">{children}</main>
       </div>
     </div>

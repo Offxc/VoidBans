@@ -26,12 +26,9 @@ export function IntegrationsEditor({ vulcanEnabled }: { vulcanEnabled: boolean }
   }
 
   return (
-    <div
-      className="vb-panel"
-      style={{ padding: 20, display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16 }}
-    >
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
       <div>
-        <div style={{ fontWeight: 600, fontSize: 14 }}>Vulcan Anticheat</div>
+        <div style={{ fontWeight: 600, fontSize: 13.5 }}>Vulcan Anticheat</div>
         <p style={{ color: "var(--text-dim)", fontSize: 13, margin: "4px 0 0", maxWidth: 440 }}>
           Violation history and detected client on player profiles. Needs Vulcan installed on the server.
         </p>

@@ -18,6 +18,9 @@ export interface Viewer {
   name: string;
   avatarUrl: string;
   isStaff: boolean;
+  /** Runs the suggestion board, whose admin pages are part of the staff panel. */
+  ownsBoard: boolean;
+  unread: number;
 }
 
 interface NavEntry {
@@ -191,10 +194,12 @@ function Account({ viewer, sharedPath }: { viewer: Viewer | null; sharedPath: st
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {viewer.avatarUrl && <img src={viewer.avatarUrl} alt="" width={26} height={26} referrerPolicy="no-referrer" />}
             <span className="account-name">{viewer.name}</span>
+            {viewer.unread > 0 && <span className="badge-dot">{viewer.unread > 9 ? "9+" : viewer.unread}</span>}
           </>
         }
       >
-        {viewer.isStaff && <Link href="/staff">Staff panel</Link>}
+        {/* One way in for everyone: the site and the suggestion board offer the same single link. */}
+        {viewer.isStaff ? <Link href="/staff">Staff panel</Link> : viewer.ownsBoard && sharedPath && <a href={`${sharedPath}/admin`}>Staff panel</a>}
         {sharedPath && <a href={`${sharedPath}/me`}>My Suggestions</a>}
         <button
           type="button"

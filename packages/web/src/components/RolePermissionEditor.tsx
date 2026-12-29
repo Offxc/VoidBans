@@ -106,7 +106,7 @@ export function RolePermissionEditor({ roles }: { roles: MappedRole[] }) {
   }
 
   return (
-    <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 16 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
         <select
           className="vb-select"
@@ -142,12 +142,12 @@ export function RolePermissionEditor({ roles }: { roles: MappedRole[] }) {
 
       {selectedDiscordRoleId && (
         <div ref={editorRef}>
-          <div className="vb-panel" style={{ display: "flex", flexDirection: "column", gap: 20, padding: 16 }}>
+          <div className="vb-panel" style={{ display: "flex", flexDirection: "column", gap: 12, padding: 12 }}>
             {PERMISSION_GROUPS.map((group) => {
               const allOn = group.keys.every((k) => checked.has(k));
               return (
                 <section key={group.title}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
                     <h3 style={{ margin: 0, fontSize: 13, fontWeight: 600 }}>{group.title}</h3>
                     <button
                       type="button"
@@ -158,13 +158,13 @@ export function RolePermissionEditor({ roles }: { roles: MappedRole[] }) {
                       {allOn ? "Clear" : "Select all"}
                     </button>
                   </div>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: 4 }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: "0 12px" }}>
                     {group.keys.map((key) => (
                       <label
                         key={key}
-                        style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13.5, padding: "6px 4px", minHeight: 36, cursor: "pointer" }}
+                        style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, padding: "3px 0", cursor: "pointer" }}
                       >
-                        <input type="checkbox" checked={checked.has(key)} onChange={() => toggle(key)} style={{ width: 16, height: 16, flexShrink: 0 }} />
+                        <input type="checkbox" checked={checked.has(key)} onChange={() => toggle(key)} style={{ width: 14, height: 14, flexShrink: 0 }} />
                         <span>{labelFor(key)}</span>
                       </label>
                     ))}

@@ -47,7 +47,7 @@ export function DiscordWebhookEditor({
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       <label className="vb-field" style={{ marginBottom: 0 }}>
         Webhook URL
         <input
@@ -58,9 +58,9 @@ export function DiscordWebhookEditor({
         />
       </label>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
         {WEBHOOK_EVENT_KEYS.map((key) => (
-          <label key={key} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13.5 }}>
+          <label key={key} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
             <input type="checkbox" checked={events[key]} onChange={() => toggleEvent(key)} />
             {WEBHOOK_EVENT_LABELS[key]}
           </label>
