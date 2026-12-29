@@ -9,5 +9,6 @@
 export function siteUrl(path: string): URL {
   const base = process.env.SITE_URL;
   if (!base) throw new Error("SITE_URL is not set");
-  return new URL(path, base);
+  // Joined as text: new URL("/staff", "https://example.com/bans") would lose the folder.
+  return new URL(base.replace(/\/+$/, "") + path);
 }

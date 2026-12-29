@@ -9,12 +9,15 @@ import { PlayerHead } from "@/components/PlayerHead";
 import Link from "next/link";
 import { LocalTime } from "@/components/LocalTime";
 import { PunishmentPanel } from "@/components/PunishmentPanel";
+import { WhitelistButton } from "@/components/WhitelistButton";
+import { AutoRefresh } from "@/components/AutoRefresh";
 import { PunishmentStatus } from "@/components/PunishmentStatus";
 import { RevokeButton } from "@/components/RevokeButton";
 import { DeletePunishmentButton } from "@/components/DeletePunishmentButton";
 import { PlayerNotes } from "@/components/PlayerNotes";
 import { PlayerAttachments } from "@/components/PlayerAttachments";
 import { ViolationHistory } from "@/components/ViolationHistory";
+import { withBase } from "@/lib/base";
 
 export default async function PlayerProfilePage({ params }: { params: { uuid: string } }) {
   const principal = await getStaffPrincipal();
@@ -132,6 +135,8 @@ export default async function PlayerProfilePage({ params }: { params: { uuid: st
   const activePunishment = punishments.find((p) => p.active && (!p.expiresAt || p.expiresAt.getTime() > Date.now()));
 
   const showClient = sessions.some((s) => s.clientBrand);
+  const whitelist = await prisma.whitelistEntry.findUnique({ where: { playerUuid: player.uuid } });
+  const whitelistPending = whitelist !== null && whitelist.appliedAt === null;
 
   return (
     <div className="vb-profile">
@@ -170,7 +175,7 @@ export default async function PlayerProfilePage({ params }: { params: { uuid: st
 
         {!player.hasJoined && (
           <p style={{ color: "var(--text-dim)", fontSize: 12.5, margin: "14px 0 0" }}>
-            Pre-created by staff. Hasn&apos;t connected yet. Any punishment takes effect on first join.
+            Added by staff. Hasn&apos;t joined yet. Anything set here applies when they do.
           </p>
         )}
 
@@ -185,6 +190,28 @@ export default async function PlayerProfilePage({ params }: { params: { uuid: st
             </>
           )}
           {canViewIp && uniqueIpCount !== null && <StatRow label="Distinct IPs" value={String(uniqueIpCount)} />}
+        </div>
+
+        <div className="vb-profile-whitelist">
+          {whitelistPending && <AutoRefresh />}
+          <span className={`vb-pill ${whitelistPending ? "vb-pill-warn" : whitelist?.whitelisted ? "vb-pill-success" : "vb-pill-neutral"}`}>
+            {whitelistPending
+              ? whitelist.whitelisted
+                ? "Adding to whitelist…"
+                : "Removing from whitelist…"
+              : whitelist?.whitelisted
+                ? "Whitelisted"
+                : "Not whitelisted"}
+          </span>
+          {hasPermission(principal, "players.whitelist") && !whitelistPending && (
+            <WhitelistButton
+              key={String(whitelist?.whitelisted)}
+              uuid={player.uuid}
+              username={player.username}
+              whitelisted={whitelist?.whitelisted ?? false}
+            />
+          )}
+          {whitelist?.error && <span className="vb-whitelist-error">{whitelist.error}</span>}
         </div>
 
         {canPunish && !canPunishThisPlayer && (
@@ -238,7 +265,7 @@ export default async function PlayerProfilePage({ params }: { params: { uuid: st
                   data-status={p.active ? "active" : "inactive"}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                    <a href={`/${p.publicBanId}`} className="vb-pill" style={{ textDecoration: "none" }}>
+                    <a href={withBase(`/${p.publicBanId}`)} className="vb-pill" style={{ textDecoration: "none" }}>
                       {p.publicBanId}
                     </a>
                     <strong style={{ fontSize: 13.5 }}>

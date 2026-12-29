@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { DurationInput, formatDuration } from "@/components/DurationInput";
+import { withBase } from "@/lib/base";
 
 interface Template {
   id: string;
@@ -98,9 +99,9 @@ export function TemplateEditor({
       });
 
       if (editingId === "new") {
-        await fetch("/api/staff/templates", { method: "POST", headers: { "Content-Type": "application/json" }, body });
+        await fetch(withBase("/api/staff/templates"), { method: "POST", headers: { "Content-Type": "application/json" }, body });
       } else if (editingId) {
-        await fetch(`/api/staff/templates/${editingId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body });
+        await fetch(withBase(`/api/staff/templates/${editingId}`), { method: "PATCH", headers: { "Content-Type": "application/json" }, body });
       }
 
       setEditingId(null);
@@ -113,7 +114,7 @@ export function TemplateEditor({
   async function remove(id: string) {
     setDeletingId(id);
     try {
-      await fetch(`/api/staff/templates/${id}`, { method: "DELETE" });
+      await fetch(withBase(`/api/staff/templates/${id}`), { method: "DELETE" });
       router.refresh();
     } finally {
       setDeletingId(null);

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { withBase } from "@/lib/base";
 
 interface Question {
   id: string;
@@ -25,7 +26,7 @@ export function AppealQuestionEditor({ questions }: { questions: Question[] }) {
     if (!newPrompt.trim()) return;
     setBusy(true);
     try {
-      await fetch("/api/staff/settings/appeal-questions", {
+      await fetch(withBase("/api/staff/settings/appeal-questions"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt: newPrompt.trim(), required: newRequired }),
@@ -38,7 +39,7 @@ export function AppealQuestionEditor({ questions }: { questions: Question[] }) {
   }
 
   async function toggleActive(id: string, active: boolean) {
-    await fetch(`/api/staff/settings/appeal-questions/${id}`, {
+    await fetch(withBase(`/api/staff/settings/appeal-questions/${id}`), {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ active: !active }),
@@ -54,7 +55,7 @@ export function AppealQuestionEditor({ questions }: { questions: Question[] }) {
 
   async function saveEdit(id: string) {
     if (!editPrompt.trim()) return;
-    await fetch(`/api/staff/settings/appeal-questions/${id}`, {
+    await fetch(withBase(`/api/staff/settings/appeal-questions/${id}`), {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ prompt: editPrompt.trim(), required: editRequired }),
@@ -66,7 +67,7 @@ export function AppealQuestionEditor({ questions }: { questions: Question[] }) {
   async function remove(id: string) {
     setDeletingId(id);
     try {
-      await fetch(`/api/staff/settings/appeal-questions/${id}`, { method: "DELETE" });
+      await fetch(withBase(`/api/staff/settings/appeal-questions/${id}`), { method: "DELETE" });
       router.refresh();
     } finally {
       setDeletingId(null);

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PERMISSION_GROUPS, PERMISSION_LABELS, type PermissionKey } from "@/lib/permissions";
+import { withBase } from "@/lib/base";
 
 interface DiscordRole {
   id: string;
@@ -31,7 +32,7 @@ export function RolePermissionEditor({ roles }: { roles: MappedRole[] }) {
   const editorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    fetch("/api/staff/settings/discord-roles")
+    fetch(withBase("/api/staff/settings/discord-roles"))
       .then(async (r) => {
         const body = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(body.detail || body.error || `HTTP ${r.status}`);
@@ -40,6 +41,18 @@ export function RolePermissionEditor({ roles }: { roles: MappedRole[] }) {
       .then(setDiscordRoles)
       .catch((err) => setLoadError(String(err.message || err)));
   }, []);
+
+  // Whitelist access can also be changed further down the page; keep this tick
+  // in step so "Save role" doesn't put the old answer back.
+  const savedWhitelist = roles.find((r) => r.discordRoleId === selectedDiscordRoleId)?.permissions.includes("players.whitelist") ?? false;
+  useEffect(() => {
+    setChecked((prev) => {
+      const next = new Set(prev);
+      if (savedWhitelist) next.add("players.whitelist");
+      else next.delete("players.whitelist");
+      return next;
+    });
+  }, [savedWhitelist]);
 
   function selectRole(discordRoleId: string) {
     setSelectedDiscordRoleId(discordRoleId);
@@ -75,7 +88,7 @@ export function RolePermissionEditor({ roles }: { roles: MappedRole[] }) {
     if (!discordRole) return;
     setSaving(true);
     try {
-      await fetch("/api/staff/settings/roles", {
+      await fetch(withBase("/api/staff/settings/roles"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

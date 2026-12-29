@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { withBase } from "@/lib/base";
 
 export function LinkAccountForm() {
   const router = useRouter();
@@ -20,7 +21,7 @@ export function LinkAccountForm() {
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch("/api/staff/link-account", {
+      const res = await fetch(withBase("/api/staff/link-account"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username: username.trim() }),
@@ -41,7 +42,7 @@ export function LinkAccountForm() {
   async function skipForNow() {
     setSkipping(true);
     try {
-      await fetch("/api/staff/link-account/skip", { method: "POST" });
+      await fetch(withBase("/api/staff/link-account/skip"), { method: "POST" });
       router.push("/staff");
       router.refresh();
     } finally {

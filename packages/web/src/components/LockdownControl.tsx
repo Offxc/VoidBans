@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
+import { withBase } from "@/lib/base";
 
 /**
  * Turns maintenance mode on or off. Either way it asks first: switching it
@@ -37,7 +38,7 @@ export function LockdownControl({ enabled, serverConnected }: { enabled: boolean
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch("/api/staff/lockdown", {
+      const res = await fetch(withBase("/api/staff/lockdown"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ enabled: !enabled }),

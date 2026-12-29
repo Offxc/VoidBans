@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { withBase } from "@/lib/base";
 
 export function ServerInfoEditor({ name, address, discordInvite }: { name: string; address: string; discordInvite: string }) {
   const router = useRouter();
@@ -19,7 +20,7 @@ export function ServerInfoEditor({ name, address, discordInvite }: { name: strin
     setSaving(true);
     setError(null);
     try {
-      const res = await fetch("/api/staff/settings/server-info", {
+      const res = await fetch(withBase("/api/staff/settings/server-info"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),

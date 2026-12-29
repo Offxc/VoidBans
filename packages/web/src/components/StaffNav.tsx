@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { discordAvatarUrl } from "@/lib/discord-avatar";
 import { APP_VERSION } from "@/lib/version";
+import { sharedSignOut } from "@/components/MainShell";
+import { withBase } from "@/lib/base";
 
 interface NavItem {
   href: string;
@@ -59,6 +61,13 @@ const ICON_PATHS: Record<string, React.ReactNode> = {
       <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
     </>
   ),
+  "/staff/whitelist": (
+    <>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="m16 11 2 2 4-4" />
+    </>
+  ),
   "/staff/audit": (
     <>
       <path d="M12 3 4 6v6c0 4.5 3.2 8 8 9 4.8-1 8-4.5 8-9V6z" />
@@ -95,7 +104,18 @@ function BrandMark({ iconUrl }: { iconUrl: string | null }) {
   );
 }
 
-export function StaffNav({ items, iconUrl, user }: { items: NavItem[]; iconUrl: string | null; user: NavUser }) {
+export function StaffNav({
+  items,
+  iconUrl,
+  user,
+  sharedPath,
+}: {
+  items: NavItem[];
+  iconUrl: string | null;
+  user: NavUser;
+  /** Folder of the app whose sign-in is shared, "" if none. */
+  sharedPath: string;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -164,7 +184,17 @@ export function StaffNav({ items, iconUrl, user }: { items: NavItem[]; iconUrl: 
             <div className="vb-nav-user-name">{user.username}</div>
             <div className="vb-nav-user-role">{user.isOwner ? "Owner" : "Staff"}</div>
           </div>
-          <form action="/api/auth/logout" method="post">
+          <form
+            action={withBase("/api/auth/logout")}
+            method="post"
+            onSubmit={async (e) => {
+              if (!sharedPath) return;
+              e.preventDefault();
+              const form = e.currentTarget;
+              await sharedSignOut(sharedPath);
+              form.submit();
+            }}
+          >
             <button type="submit" className="vb-btn vb-btn-quiet" aria-label="Log out" title="Log out" style={{ padding: 6 }}>
               <Icon size={17}>
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />

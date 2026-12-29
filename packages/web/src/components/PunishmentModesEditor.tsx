@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { withBase } from "@/lib/base";
 
 export function PunishmentModesEditor({
   templatesEnabled: initialTemplates,
@@ -18,7 +19,7 @@ export function PunishmentModesEditor({
   async function save() {
     setSaving(true);
     try {
-      await fetch("/api/staff/settings/punishment-modes", {
+      await fetch(withBase("/api/staff/settings/punishment-modes"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ templatesEnabled, rulesEnabled }),

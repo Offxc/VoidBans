@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { readSession } from "@/lib/session";
 import { fetchGuildMember } from "@/lib/discord";
+import { recordAudit } from "@/lib/audit";
+import { sharedPerson, type SharedPerson } from "@/lib/shared-signin";
 import { isPermissionKey, type PermissionKey, type StaffPrincipal } from "@/lib/permissions";
 
 // How long a cached Discord nickname/role list is trusted before this
@@ -11,6 +13,48 @@ import { isPermissionKey, type PermissionKey, type StaffPrincipal } from "@/lib/
 // staff member's next 12h session expired and they signed in again.
 const IDENTITY_REFRESH_MS = 5 * 60 * 1000;
 
+/** The Discord account behind this request: this site's own session, or else the one shared with the rest of the website. */
+export async function signedIn(): Promise<{ discordId: string; shared: SharedPerson | null } | null> {
+  const session = await readSession();
+  if (session) return { discordId: session.discordId, shared: null };
+  const person = await sharedPerson();
+  return person ? { discordId: person.discordId, shared: person } : null;
+}
+
+// Most people signed in to the website aren't staff, so a refusal is remembered
+// for a while rather than asking Discord about them on every page.
+const REFUSED_MS = 5 * 60 * 1000;
+const refused = new Map<string, number>();
+const auditedSignIns = new Set<string>();
+
+/** Gives someone arriving through the shared sign-in their staff record, if their roles allow it. */
+async function admitShared(person: SharedPerson): Promise<boolean> {
+  if (Date.now() - (refused.get(person.discordId) ?? 0) < REFUSED_MS) return false;
+  try {
+    const { allowed } = await syncStaffUserOnLogin(person.discordId, person.name, person.avatarHash, { mayBecomeOwner: false });
+    if (!allowed) {
+      if (refused.size > 2000) refused.clear();
+      refused.set(person.discordId, Date.now());
+    }
+    return allowed;
+  } catch (err) {
+    console.error("Couldn't check the Discord roles of someone signing in:", err);
+    return false;
+  }
+}
+
+async function noteSharedSignIn(principal: StaffPrincipal, key: string): Promise<void> {
+  if (auditedSignIns.has(key)) return;
+  if (auditedSignIns.size > 1000) auditedSignIns.clear();
+  auditedSignIns.add(key);
+  await recordAudit(principal, {
+    action: "auth.login",
+    targetType: "session",
+    targetId: principal.discordId,
+    details: { through: "website" },
+  });
+}
+
 /**
  * Resolves the current request's staff principal from the session cookie,
  * re-deriving permissions from the *current* Discord role -> permission
@@ -18,12 +62,18 @@ const IDENTITY_REFRESH_MS = 5 * 60 * 1000;
  * so a role change or removal in Discord takes effect immediately.
  */
 export async function getStaffPrincipal(): Promise<StaffPrincipal | null> {
-  const session = await readSession();
-  if (!session) return null;
+  const who = await signedIn();
+  if (!who) return null;
+  const principal = await principalFor(who.discordId, who.shared);
+  if (principal && who.shared) await noteSharedSignIn(principal, who.shared.key);
+  return principal;
+}
 
-  let staffUser = await prisma.staffUser.findUnique({
-    where: { discordId: session.discordId },
-  });
+async function principalFor(discordId: string, shared: SharedPerson | null): Promise<StaffPrincipal | null> {
+  let staffUser = await prisma.staffUser.findUnique({ where: { discordId } });
+  if (!staffUser && shared && (await admitShared(shared))) {
+    staffUser = await prisma.staffUser.findUnique({ where: { discordId } });
+  }
   if (!staffUser) return null;
 
   const lastSynced = staffUser.lastLoginAt?.getTime() ?? 0;
@@ -67,6 +117,10 @@ export async function getStaffPrincipal(): Promise<StaffPrincipal | null> {
 
   if (permissions.size === 0) return null;
 
+  // Added after the check above: being picked for the whitelist doesn't keep
+  // someone on staff once their roles are gone.
+  if (staffUser.canWhitelist) permissions.add("players.whitelist");
+
   return {
     discordId: staffUser.discordId,
     username: staffUser.username,
@@ -93,6 +147,8 @@ export async function syncStaffUserOnLogin(
   discordId: string,
   globalUsername: string,
   avatarHash: string | null,
+  // False for the shared sign-in: owning a fresh install takes signing in here.
+  { mayBecomeOwner = true }: { mayBecomeOwner?: boolean } = {},
 ): Promise<{ allowed: boolean }> {
   const member = await fetchGuildMember(discordId);
   const displayUsername = member.nick ?? globalUsername;
@@ -104,7 +160,8 @@ export async function syncStaffUserOnLogin(
   // Who may sign in: the owner, whoever signs in first on a fresh install (they
   // become the owner), or someone holding a role with at least one permission.
   // Anyone else is refused here, before a session or a staff record exists.
-  let allowed = Boolean(existing?.isOwner) || !ownerExists;
+  const becomesOwner = !ownerExists && mayBecomeOwner;
+  let allowed = Boolean(existing?.isOwner) || becomesOwner;
   if (!allowed && member.roles.length > 0) {
     const grants = await prisma.staffPermission.findMany({
       where: { role: { discordRoleId: { in: member.roles } } },
@@ -132,7 +189,7 @@ export async function syncStaffUserOnLogin(
       username: displayUsername,
       avatarHash,
       discordRoles: member.roles,
-      isOwner: !ownerExists,
+      isOwner: becomesOwner,
       lastLoginAt: new Date(),
     },
     update: {

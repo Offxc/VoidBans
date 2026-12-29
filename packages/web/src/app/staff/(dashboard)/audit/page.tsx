@@ -8,6 +8,7 @@ import { ACTION_AREAS, ACTION_LABELS } from "@/lib/audit-labels";
 import { AUDIT_OUTCOMES, auditWhere, filtersToQuery, parseAuditFilters } from "@/lib/audit-query";
 import { LocalTime } from "@/components/LocalTime";
 import { PageHeader } from "@/components/PageHeader";
+import { withBase } from "@/lib/base";
 
 export const dynamic = "force-dynamic";
 
@@ -65,7 +66,7 @@ export default async function AuditLogPage({
         meta={`${total.toLocaleString()} ${filtered ? "matching" : "total"}`}
         actions={
           <a
-            href={`/api/staff/audit/export${filtersToQuery(filters)}`}
+            href={withBase(`/api/staff/audit/export${filtersToQuery(filters)}`)}
             className="vb-btn vb-btn-ghost"
             style={{ textDecoration: "none" }}
           >

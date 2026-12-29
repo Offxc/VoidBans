@@ -4,9 +4,14 @@ import { readFileSync } from "node:fs";
 // in at build time so the footer and staff sidebar can show it.
 const { version } = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
 
+// The folder the site is served from, e.g. "/bans" as part of another site. Empty = its own address.
+const basePath = (process.env.BASE_PATH ?? "").replace(/\/+$/, "");
+if (basePath && !/^(\/[a-z0-9-]+)+$/.test(basePath)) throw new Error("BASE_PATH should look like /bans");
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  env: { NEXT_PUBLIC_APP_VERSION: version },
+  basePath,
+  env: { NEXT_PUBLIC_APP_VERSION: version, NEXT_PUBLIC_BASE_PATH: basePath },
   reactStrictMode: true,
   output: "standalone",
   experimental: {

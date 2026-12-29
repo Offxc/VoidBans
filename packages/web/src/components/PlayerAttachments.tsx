@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LocalTime } from "@/components/LocalTime";
+import { withBase } from "@/lib/base";
 
 interface Attachment {
   id: string;
@@ -38,7 +39,7 @@ export function PlayerAttachments({
       form.set("file", file);
       if (caption.trim()) form.set("caption", caption.trim());
 
-      const res = await fetch(`/api/staff/players/${playerUuid}/attachments`, {
+      const res = await fetch(withBase(`/api/staff/players/${playerUuid}/attachments`), {
         method: "POST",
         body: form,
       });
@@ -56,7 +57,7 @@ export function PlayerAttachments({
   }
 
   async function remove(id: string) {
-    await fetch(`/api/staff/attachments/${id}`, { method: "DELETE" });
+    await fetch(withBase(`/api/staff/attachments/${id}`), { method: "DELETE" });
     router.refresh();
   }
 
@@ -69,7 +70,7 @@ export function PlayerAttachments({
           {attachments.map((a) => (
             <div key={a.id} className="vb-card" style={{ padding: 8 }}>
               <img
-                src={`/api/staff/attachments/${a.id}/image`}
+                src={withBase(`/api/staff/attachments/${a.id}/image`)}
                 alt={a.caption ?? "Attachment"}
                 style={{ width: "100%", height: 120, objectFit: "cover", borderRadius: 6, display: "block" }}
               />

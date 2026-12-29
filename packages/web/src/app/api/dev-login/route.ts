@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createSession } from "@/lib/session";
+import { withBase } from "@/lib/base";
 
 const DEV_OWNER_DISCORD_ID = "000000000000000001";
 
@@ -36,5 +37,5 @@ export async function GET(req: NextRequest) {
 
   await createSession({ discordId: DEV_OWNER_DISCORD_ID });
 
-  return NextResponse.redirect(new URL("/staff", req.url));
+  return NextResponse.redirect(new URL(withBase("/staff"), req.url));
 }

@@ -8,6 +8,7 @@ import { LocalTime } from "@/components/LocalTime";
 import { LockdownControl } from "@/components/LockdownControl";
 import { PageHeader } from "@/components/PageHeader";
 import { PunishmentStatus } from "@/components/PunishmentStatus";
+import { withBase } from "@/lib/base";
 
 // The plugin reports every 30s; two missed beats and it counts as offline.
 const ONLINE_WITHIN_MS = 90_000;
@@ -80,7 +81,7 @@ export default async function OverviewPage() {
                 {recent.map((p) => (
                   <tr key={p.id.toString()}>
                     <td>
-                      <a href={`/${p.publicBanId}`} className="vb-pill" style={{ textDecoration: "none" }}>
+                      <a href={withBase(`/${p.publicBanId}`)} className="vb-pill" style={{ textDecoration: "none" }}>
                         {p.publicBanId}
                       </a>
                     </td>

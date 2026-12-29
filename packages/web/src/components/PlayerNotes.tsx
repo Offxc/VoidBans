@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LocalTime } from "@/components/LocalTime";
+import { withBase } from "@/lib/base";
 
 interface Note {
   id: string;
@@ -31,7 +32,7 @@ export function PlayerNotes({
     if (!body.trim()) return;
     setSubmitting(true);
     try {
-      await fetch(`/api/staff/players/${playerUuid}/notes`, {
+      await fetch(withBase(`/api/staff/players/${playerUuid}/notes`), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ body: body.trim() }),
@@ -44,7 +45,7 @@ export function PlayerNotes({
   }
 
   async function remove(id: string) {
-    await fetch(`/api/staff/notes/${id}`, { method: "DELETE" });
+    await fetch(withBase(`/api/staff/notes/${id}`), { method: "DELETE" });
     router.refresh();
   }
 

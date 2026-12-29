@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
+import { withBase } from "@/lib/base";
 
 /**
  * Owner-only permanent delete for one punishment record. Asks first and
@@ -47,7 +48,7 @@ export function DeletePunishmentButton({
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch(`/api/staff/punishments/${punishmentId}`, { method: "DELETE" });
+      const res = await fetch(withBase(`/api/staff/punishments/${punishmentId}`), { method: "DELETE" });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         setError(typeof body.error === "string" ? body.error : "Couldn't delete it. Try again.");

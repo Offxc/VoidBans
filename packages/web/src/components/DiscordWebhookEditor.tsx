@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { WEBHOOK_EVENT_KEYS, WEBHOOK_EVENT_LABELS, type WebhookEventKey } from "@/lib/discord-webhook";
+import { withBase } from "@/lib/base";
 
 export function DiscordWebhookEditor({
   url: initialUrl,
@@ -27,7 +28,7 @@ export function DiscordWebhookEditor({
     setError(null);
     setSaved(false);
     try {
-      const res = await fetch("/api/staff/settings/discord-webhook", {
+      const res = await fetch(withBase("/api/staff/settings/discord-webhook"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: url.trim() || null, events }),

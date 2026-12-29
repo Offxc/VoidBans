@@ -8,6 +8,22 @@ schema bumps the site, and the plugin too if it reads or writes the changed tabl
 The site shows its version in the footer, the staff sidebar and Settings. The plugin logs
 its version on startup and reports it to Settings > Plugin connection.
 
+## Site 0.10.0 / Plugin 0.8.0
+
+Site
+- Whitelist: a Whitelist page, and a button on player profiles, to add players to the server's whitelist and take
+  them off, including players who have never joined (Java, and Bedrock by gamertag).
+- The owner chooses who can open it under Settings > Whitelist access, by role or by individual staff member.
+- Can run in a folder of another website (`BASE_PATH`), with that site's header and theme, and reuse its Discord
+  sign-in (`SHARED_SIGNIN_PATH`). `deploy/move-into-site.sh` moves an existing install.
+- "Create profile & punish" is now "Add profile". Bedrock players who haven't joined can be found.
+- Changes sent from another website's pages are refused.
+
+Plugin
+- Applies whitelist changes made on the site, kicks a player who is removed while online (when the whitelist is on),
+  and reports the server's whitelist back, so changes made in game show on the site. Turn off with
+  `whitelist.sync: false` on all but one server if several share a database.
+
 ## Plugin 0.7.1
 
 - `/vunban` and `/vunmute` only lift bans and mutes still in force. Expired ones are left as they are, with no

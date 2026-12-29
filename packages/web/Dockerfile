@@ -22,6 +22,9 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/packages/web/node_modules ./packages/web/node_modules
 COPY . .
+# The folder the site is served from (e.g. /bans). It is part of the build.
+ARG BASE_PATH=""
+ENV BASE_PATH=$BASE_PATH
 RUN pnpm --filter @voidbans/web exec prisma generate
 RUN pnpm --filter @voidbans/web build
 

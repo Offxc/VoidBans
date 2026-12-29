@@ -1,5 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { BASE_PATH } from "@/lib/base";
 
 const SESSION_COOKIE = "voidbans_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 12; // 12h; refreshed on activity, not silently extended forever
@@ -30,7 +31,7 @@ export async function createSession(payload: SessionPayload): Promise<void> {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
-    path: "/",
+    path: BASE_PATH || "/",
     maxAge: SESSION_TTL_SECONDS,
   });
 }
@@ -50,5 +51,5 @@ export async function readSession(): Promise<SessionPayload | null> {
 }
 
 export function destroySession(): void {
-  cookies().set(SESSION_COOKIE, "", { path: "/", maxAge: 0 });
+  cookies().set(SESSION_COOKIE, "", { path: BASE_PATH || "/", maxAge: 0 });
 }

@@ -15,6 +15,7 @@ import com.voidsmp.voidbans.state.MuteCache;
 import com.voidsmp.voidbans.task.PunishmentDeliveryTask;
 import com.voidsmp.voidbans.task.StatePollTask;
 import com.voidsmp.voidbans.task.StaffAlertTask;
+import com.voidsmp.voidbans.task.WhitelistTask;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class VoidBansPlugin extends JavaPlugin {
@@ -28,6 +29,7 @@ public final class VoidBansPlugin extends JavaPlugin {
     private HeartbeatTask heartbeatTask;
     private PunishmentDeliveryTask deliveryTask;
     private StatePollTask statePollTask;
+    private WhitelistTask whitelistTask;
     private final Lockdown lockdown = new Lockdown();
     private final MuteCache mutes = new MuteCache();
 
@@ -95,6 +97,12 @@ public final class VoidBansPlugin extends JavaPlugin {
         this.heartbeatTask = new HeartbeatTask(this, database);
         heartbeatTask.runTaskTimerAsynchronously(this, 0L, 30L * 20L);
 
+        // Whitelist changes from the site, and the server's list copied back to it.
+        if (getConfig().getBoolean("whitelist.sync", true)) {
+            this.whitelistTask = new WhitelistTask(this, database, messages);
+            whitelistTask.runTaskTimerAsynchronously(this, 60L, 40L);
+        }
+
         getLogger().info("VoidBans v" + getDescription().getVersion() + " enabled, site-url: " + getConfig().getString("site-url"));
     }
 
@@ -114,6 +122,9 @@ public final class VoidBansPlugin extends JavaPlugin {
         }
         if (statePollTask != null) {
             statePollTask.cancel();
+        }
+        if (whitelistTask != null) {
+            whitelistTask.cancel();
         }
         if (database != null) {
             // Players still online as the server stops never fire a quit

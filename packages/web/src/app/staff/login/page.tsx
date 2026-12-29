@@ -1,6 +1,11 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getSiteIconUrl } from "@/lib/site-icon";
+import { getStaffPrincipal, signedIn } from "@/lib/auth";
+import { sharedSignIn } from "@/lib/shared-signin";
+import { withBase } from "@/lib/base";
 import { Brand } from "@/components/Brand";
+import { PART_OF_SITE, SiteShell } from "@/components/SiteShell";
 
 export const dynamic = "force-dynamic";
 
@@ -19,41 +24,59 @@ function DiscordIcon() {
 }
 
 export default async function StaffLoginPage({ searchParams }: { searchParams: { error?: string } }) {
-  const error = searchParams.error ? ERROR_MESSAGES[searchParams.error] : null;
+  if (await getStaffPrincipal()) redirect("/staff");
+
+  const shared = sharedSignIn();
+  // Signed in to the website, but without a staff role.
+  const refused = shared !== null && (await signedIn()) !== null;
+  const error = refused ? ERROR_MESSAGES.no_access : searchParams.error ? ERROR_MESSAGES[searchParams.error] : null;
   const isDev = process.env.NODE_ENV === "development";
-  const iconUrl = await getSiteIconUrl();
+  const signInHref = shared
+    ? `${shared.path}/api/auth/login?back=${encodeURIComponent(withBase("/staff"))}`
+    : withBase("/api/auth/login");
 
-  return (
-    <main className="vb-auth">
-      <div className="vb-auth-card">
-        <Brand iconUrl={iconUrl} />
-        <div>
-          <h1>Staff sign in</h1>
-          <p style={{ color: "var(--text-dim)", fontSize: 13.5, margin: "6px 0 0" }}>
-            Access comes from your role in the Discord server.
-          </p>
-        </div>
+  const card = (
+    <div className="vb-auth-card">
+      {!PART_OF_SITE && <Brand iconUrl={await getSiteIconUrl()} />}
+      <div>
+        <h1>Staff sign in</h1>
+        <p style={{ color: "var(--text-dim)", fontSize: 13.5, margin: "6px 0 0" }}>
+          {refused
+            ? "The account you're signed in with has no staff role in the Discord server."
+            : "Access comes from your role in the Discord server."}
+        </p>
+      </div>
 
-        {error && (
-          <p className="vb-pill vb-pill-danger" style={{ margin: 0, whiteSpace: "normal", padding: "6px 12px" }}>
-            {error}
-          </p>
-        )}
+      {error && (
+        <p className="vb-pill vb-pill-danger" style={{ margin: 0, whiteSpace: "normal", padding: "6px 12px" }}>
+          {error}
+        </p>
+      )}
 
-        {isDev && (
-          <a href="/api/dev-login" className="vb-btn vb-btn-primary" style={{ width: "100%", justifyContent: "center" }}>
-            Dev login (seeded owner)
-          </a>
-        )}
-        <a href="/api/auth/login" className="vb-btn vb-discord-btn">
+      {isDev && (
+        <a href={withBase("/api/dev-login")} className="vb-btn vb-btn-primary" style={{ width: "100%", justifyContent: "center" }}>
+          Dev login (seeded owner)
+        </a>
+      )}
+      {!refused && (
+        <a href={signInHref} className="vb-btn vb-discord-btn">
           <DiscordIcon />
           Continue with Discord
         </a>
+      )}
 
-        <Link href="/" style={{ fontSize: 13, color: "var(--text-faint)", textDecoration: "none" }}>
-          Back to ban lookup
-        </Link>
-      </div>
-    </main>
+      <Link href="/" style={{ fontSize: 13, color: "var(--text-faint)", textDecoration: "none" }}>
+        Back to ban lookup
+      </Link>
+    </div>
   );
+
+  if (PART_OF_SITE) {
+    return (
+      <SiteShell>
+        <div className="vb-auth-inline">{card}</div>
+      </SiteShell>
+    );
+  }
+  return <main className="vb-auth">{card}</main>;
 }

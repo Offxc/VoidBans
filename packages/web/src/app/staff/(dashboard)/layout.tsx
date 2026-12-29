@@ -1,12 +1,14 @@
 import { redirect } from "next/navigation";
-import { getStaffPrincipal } from "@/lib/auth";
-import { readSession } from "@/lib/session";
+import { getStaffPrincipal, signedIn } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { getSiteIconUrl } from "@/lib/site-icon";
 import { getPunishmentModes } from "@/lib/punishment-modes";
 import { getLockdown } from "@/lib/lockdown";
 import { StaffNav } from "@/components/StaffNav";
+import { PART_OF_SITE, SiteHeader } from "@/components/SiteShell";
+import { Starfield } from "@/components/MainShell";
+import { sharedSignIn } from "@/lib/shared-signin";
 import Link from "next/link";
 
 export default async function StaffDashboardLayout({ children }: { children: React.ReactNode }) {
@@ -15,7 +17,7 @@ export default async function StaffDashboardLayout({ children }: { children: Rea
   if (!principal) {
     // A valid session with no access (their role was removed) gets the refusal
     // message; someone who simply isn't signed in gets the plain sign-in page.
-    redirect((await readSession()) ? "/staff/login?error=no_access" : "/staff/login");
+    redirect((await signedIn()) ? "/staff/login?error=no_access" : "/staff/login");
   }
 
   // Enforced for every staff member, including one who logged in before
@@ -40,6 +42,7 @@ export default async function StaffDashboardLayout({ children }: { children: Rea
     { href: "/staff/bans", label: "Punishments", show: hasPermission(principal, "bans.view") },
     { href: "/staff/appeals", label: "Appeals", show: hasPermission(principal, "appeals.view") },
     { href: "/staff/players", label: "Players", show: hasPermission(principal, "players.view_roster") },
+    { href: "/staff/whitelist", label: "Whitelist", show: hasPermission(principal, "players.whitelist") },
     {
       href: "/staff/templates",
       label: "Templates",
@@ -58,8 +61,15 @@ export default async function StaffDashboardLayout({ children }: { children: Rea
   ].filter((item) => item.show);
 
   return (
-    <div className="vb-shell">
+    <div className={PART_OF_SITE ? "vb-shell vb-part" : "vb-shell"}>
+      {PART_OF_SITE && (
+        <>
+          <Starfield />
+          <SiteHeader />
+        </>
+      )}
       <StaffNav
+        sharedPath={sharedSignIn()?.path ?? ""}
         items={nav}
         iconUrl={iconUrl}
         user={{

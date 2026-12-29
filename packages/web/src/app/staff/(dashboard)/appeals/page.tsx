@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { AppealResolveCard } from "@/components/AppealResolveCard";
 import { LocalTime } from "@/components/LocalTime";
 import { PageHeader } from "@/components/PageHeader";
+import { withBase } from "@/lib/base";
 
 const RESOLVED_SHOWN = 50;
 
@@ -113,7 +114,7 @@ async function ResolvedAppeals() {
           {appeals.map((a) => (
             <tr key={a.id.toString()}>
               <td>
-                <a href={`/${a.punishment.publicBanId}`} className="vb-pill" style={{ textDecoration: "none" }}>
+                <a href={withBase(`/${a.punishment.publicBanId}`)} className="vb-pill" style={{ textDecoration: "none" }}>
                   {a.punishment.publicBanId}
                 </a>
               </td>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { DurationInput, formatDuration } from "@/components/DurationInput";
+import { withBase } from "@/lib/base";
 
 interface Rule {
   id: string;
@@ -115,8 +116,8 @@ export function RuleCategoryEditor({
       });
       const res =
         editingCategoryId === "new"
-          ? await fetch("/api/staff/rule-categories", { method: "POST", headers: { "Content-Type": "application/json" }, body })
-          : await fetch(`/api/staff/rule-categories/${editingCategoryId}`, {
+          ? await fetch(withBase("/api/staff/rule-categories"), { method: "POST", headers: { "Content-Type": "application/json" }, body })
+          : await fetch(withBase(`/api/staff/rule-categories/${editingCategoryId}`), {
               method: "PATCH",
               headers: { "Content-Type": "application/json" },
               body,
@@ -136,7 +137,7 @@ export function RuleCategoryEditor({
   async function removeCategory(id: string) {
     setDeletingCategoryId(id);
     try {
-      const res = await fetch(`/api/staff/rule-categories/${id}`, { method: "DELETE" });
+      const res = await fetch(withBase(`/api/staff/rule-categories/${id}`), { method: "DELETE" });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         alert(typeof body.error === "string" ? body.error : "Failed to delete.");
@@ -192,8 +193,8 @@ export function RuleCategoryEditor({
 
       const res =
         editingRuleId === "new"
-          ? await fetch("/api/staff/rules", { method: "POST", headers: { "Content-Type": "application/json" }, body })
-          : await fetch(`/api/staff/rules/${editingRuleId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body });
+          ? await fetch(withBase("/api/staff/rules"), { method: "POST", headers: { "Content-Type": "application/json" }, body })
+          : await fetch(withBase(`/api/staff/rules/${editingRuleId}`), { method: "PATCH", headers: { "Content-Type": "application/json" }, body });
 
       if (!res.ok) {
         const errBody = await res.json().catch(() => ({}));
@@ -210,7 +211,7 @@ export function RuleCategoryEditor({
   async function removeRule(id: string) {
     setDeletingRuleId(id);
     try {
-      await fetch(`/api/staff/rules/${id}`, { method: "DELETE" });
+      await fetch(withBase(`/api/staff/rules/${id}`), { method: "DELETE" });
       router.refresh();
     } finally {
       setDeletingRuleId(null);

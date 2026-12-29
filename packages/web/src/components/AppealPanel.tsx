@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { withBase } from "@/lib/base";
 
 interface AppealQuestion {
   id: string;
@@ -62,7 +63,7 @@ export function AppealPanel({ banId, existingAppeal }: Props) {
   async function openForm() {
     setOpen(true);
     if (questions) return;
-    const res = await fetch("/api/appeal-questions");
+    const res = await fetch(withBase("/api/appeal-questions"));
     if (res.ok) setQuestions(await res.json());
   }
 
@@ -71,7 +72,7 @@ export function AppealPanel({ banId, existingAppeal }: Props) {
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch(`/api/bans/${banId}/appeal`, {
+      const res = await fetch(withBase(`/api/bans/${banId}/appeal`), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ answers }),

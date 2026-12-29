@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { withBase } from "@/lib/base";
 
 export function IntegrationsEditor({ vulcanEnabled }: { vulcanEnabled: boolean }) {
   const router = useRouter();
@@ -13,7 +14,7 @@ export function IntegrationsEditor({ vulcanEnabled }: { vulcanEnabled: boolean }
     setEnabled(next);
     setSaving(true);
     try {
-      await fetch("/api/staff/settings/integrations", {
+      await fetch(withBase("/api/staff/settings/integrations"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ vulcanEnabled: next }),

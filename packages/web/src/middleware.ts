@@ -23,7 +23,25 @@ function buildCsp(nonce: string): string {
   ].join("; ");
 }
 
+/**
+ * Refuses a change sent by another website. Cookies here are SameSite=Lax, but
+ * that still lets other subdomains of the same domain send them, and the
+ * browser always says where such a request came from.
+ */
+function fromElsewhere(req: NextRequest): boolean {
+  if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") return false;
+  const origin = req.headers.get("origin");
+  if (!origin) return false;
+  try {
+    return new URL(origin).host !== req.headers.get("host");
+  } catch {
+    return true;
+  }
+}
+
 export function middleware(req: NextRequest) {
+  if (fromElsewhere(req)) return NextResponse.json({ error: "Cross-site request refused." }, { status: 403 });
+
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const csp = buildCsp(nonce);
 

@@ -10,6 +10,7 @@ import { PunishmentStatus } from "@/components/PunishmentStatus";
 import { RevokeButton } from "@/components/RevokeButton";
 import { DeletePunishmentButton } from "@/components/DeletePunishmentButton";
 import { PageHeader } from "@/components/PageHeader";
+import { withBase } from "@/lib/base";
 
 const PAGE_SIZE = 50;
 
@@ -84,7 +85,7 @@ export default async function PunishmentsListPage({
     <div>
       <PageHeader title="Punishments" meta={`${total.toLocaleString()} ${filtered ? "matching" : "total"}`} />
 
-      <form method="get" action="/staff/bans" className="vb-filters">
+      <form method="get" action={withBase("/staff/bans")} className="vb-filters">
         <input
           className="vb-input"
           type="search"
@@ -134,7 +135,7 @@ export default async function PunishmentsListPage({
             {punishments.map((p) => (
               <tr key={p.id.toString()}>
                 <td>
-                  <a href={`/${p.publicBanId}`} className="vb-pill" style={{ textDecoration: "none" }}>
+                  <a href={withBase(`/${p.publicBanId}`)} className="vb-pill" style={{ textDecoration: "none" }}>
                     {p.publicBanId}
                   </a>
                 </td>

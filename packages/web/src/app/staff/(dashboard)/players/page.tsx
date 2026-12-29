@@ -32,7 +32,12 @@ export default async function PlayersPage() {
     <div>
       <PageHeader title="Players" />
 
-      {hasPermission(principal, "players.pre_ban") && <PreBanLookup canCreate />}
+      {(hasPermission(principal, "players.pre_ban") || hasPermission(principal, "players.whitelist")) && (
+        <PreBanLookup
+          canCreate={hasPermission(principal, "players.pre_ban")}
+          canWhitelist={hasPermission(principal, "players.whitelist")}
+        />
+      )}
 
       <LivePlayerRoster
         initialOnline={online.map((p) => ({ ...p, lastLogout: p.lastLogout?.toISOString() ?? null }))}

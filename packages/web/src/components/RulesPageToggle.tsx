@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { withBase } from "@/lib/base";
 
 export function RulesPageToggle({ enabled: initialEnabled }: { enabled: boolean }) {
   const router = useRouter();
@@ -12,7 +13,7 @@ export function RulesPageToggle({ enabled: initialEnabled }: { enabled: boolean 
     setEnabled(next);
     setSaving(true);
     try {
-      await fetch("/api/staff/settings/rules", {
+      await fetch(withBase("/api/staff/settings/rules"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ enabled: next }),

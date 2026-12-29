@@ -9,6 +9,7 @@ import { getDiscordWebhookConfig } from "@/lib/discord-webhook";
 import { getServerInfo } from "@/lib/server-info";
 import { ServerInfoEditor } from "@/components/ServerInfoEditor";
 import { RolePermissionEditor } from "@/components/RolePermissionEditor";
+import { WhitelistAccessEditor } from "@/components/WhitelistAccessEditor";
 import { AppealQuestionEditor } from "@/components/AppealQuestionEditor";
 import { IntegrationsEditor } from "@/components/IntegrationsEditor";
 import { SiteIconEditor } from "@/components/SiteIconEditor";
@@ -28,11 +29,12 @@ export default async function SettingsPage() {
     redirect("/staff");
   }
 
-  const [roles, questions, vulcanEnabled, iconUrl, punishmentModes, webhookConfig, serverInfo] = await Promise.all([
+  const [roles, staffUsers, questions, vulcanEnabled, iconUrl, punishmentModes, webhookConfig, serverInfo] = await Promise.all([
     prisma.staffRole.findMany({
       include: { permissions: true },
       orderBy: { displayName: "asc" },
     }),
+    prisma.staffUser.findMany({ where: { isOwner: false }, orderBy: { username: "asc" } }),
     prisma.appealQuestion.findMany({ orderBy: { sortOrder: "asc" } }),
     isVulcanIntegrationEnabled(),
     getSiteIconUrl(),
@@ -40,6 +42,15 @@ export default async function SettingsPage() {
     getDiscordWebhookConfig(),
     getServerInfo(),
   ]);
+
+  // Staff as things stand: holding a role that grants something.
+  const staff = staffUsers.flatMap((user) => {
+    const held = Array.isArray(user.discordRoles) ? (user.discordRoles as string[]) : [];
+    const theirs = roles.filter((r) => held.includes(r.discordRoleId) && r.permissions.length > 0);
+    if (theirs.length === 0) return [];
+    const through = theirs.find((r) => r.permissions.some((p) => p.permissionKey === "players.whitelist"));
+    return [{ discordId: user.discordId, name: user.username, picked: user.canWhitelist, through: through?.displayName ?? null }];
+  });
 
   return (
     <div>
@@ -63,6 +74,17 @@ export default async function SettingsPage() {
             displayName: r.displayName,
             permissions: r.permissions.map((p) => p.permissionKey),
           }))}
+        />
+      </SettingSection>
+
+      <SettingSection title="Whitelist access" desc="Who can open the Whitelist page and add or remove players. You always can.">
+        <WhitelistAccessEditor
+          roles={roles.map((r) => ({
+            id: r.id.toString(),
+            name: r.displayName,
+            allowed: r.permissions.some((p) => p.permissionKey === "players.whitelist"),
+          }))}
+          people={staff}
         />
       </SettingSection>
 

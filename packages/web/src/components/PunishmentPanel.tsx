@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { MuteIcon, TempMuteIcon, KickIcon, HammerIcon, TempHammerIcon, WarnIcon } from "@/components/PunishmentIcons";
 import { DurationInput } from "@/components/DurationInput";
+import { withBase } from "@/lib/base";
 
 interface Template {
   id: string;
@@ -267,7 +268,7 @@ export function PunishmentPanel({
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch("/api/staff/punishments", {
+      const res = await fetch(withBase("/api/staff/punishments"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

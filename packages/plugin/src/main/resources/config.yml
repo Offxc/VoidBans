@@ -130,7 +130,17 @@ messages:
     &e&lMAINTENANCE
     &7The server is in maintenance mode.
     &7Please check back soon.
+  # Shown to someone online who is taken off the whitelist from the site.
+  whitelist-removed: |-
+    &e&lNOT WHITELISTED
+    &7You have been removed from the whitelist.
   # Shown when login.on-database-error is "deny" and the database is down.
   database-error: |-
     &cWe can't check your account right now.
     &7Please try again in a minute.
+
+# The site's Whitelist page and this server's own whitelist are kept in step.
+# The server's whitelist still decides who gets in (turn it on with /whitelist on).
+# If several servers share one database, leave this true on one of them only.
+whitelist:
+  sync: true

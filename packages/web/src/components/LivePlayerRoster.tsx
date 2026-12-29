@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { PlayerHead } from "@/components/PlayerHead";
 import { LocalTime } from "@/components/LocalTime";
+import { withBase } from "@/lib/base";
 
 interface RosterPlayer {
   uuid: string;
@@ -42,7 +43,7 @@ export function LivePlayerRoster({
   const previousOnline = useRef(new Map(initialOnline.map((p) => [p.uuid, p])));
 
   useEffect(() => {
-    const source = new EventSource("/api/staff/players/live");
+    const source = new EventSource(withBase("/api/staff/players/live"));
 
     source.addEventListener("open", () => setConnected(true));
     source.addEventListener("error", () => setConnected(false));

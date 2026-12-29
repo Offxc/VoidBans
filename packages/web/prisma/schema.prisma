@@ -323,6 +323,8 @@ model StaffUser {
   avatarHash    String?  @db.VarChar(64)
   discordRoles  Json
   isOwner       Boolean  @default(false)
+  // Picked by the owner for the whitelist, on top of what their roles allow.
+  canWhitelist  Boolean  @default(false)
   lastLoginAt   DateTime?
   // Self-linked Minecraft account, required before the dashboard is
   // usable (enforced at /staff/link-account), this is what lets the
@@ -378,8 +380,34 @@ model PluginInstance {
   platform      String   @db.VarChar(128)
   firstSeenAt   DateTime @default(now())
   lastSeenAt    DateTime @default(now())
+  // Whether the server's whitelist is switched on. Null until a plugin that
+  // syncs the whitelist has reported.
+  whitelistEnabled Boolean?
 
   @@map("plugin_instances")
+}
+
+// ── Whitelist ───────────────────────────────────────────────────────
+
+// One row per player the server's whitelist has had or should have. The site
+// writes what it wants with appliedAt null; the plugin makes the server's
+// whitelist match and stamps it. The plugin also copies changes made in game
+// back here, so once applied this is what the server really has.
+model WhitelistEntry {
+  playerUuid  String    @id @db.Char(36)
+  username    String    @db.VarChar(32)
+  whitelisted Boolean
+  // Bumped on every change from the site, so the plugin can't stamp a row that
+  // changed again while it was working.
+  revision    Int       @default(1)
+  // Staff name. Null when the change was made on the server itself.
+  changedBy   String?   @db.VarChar(64)
+  changedAt   DateTime  @default(now())
+  appliedAt   DateTime?
+  error       String?   @db.VarChar(255)
+
+  @@index([appliedAt])
+  @@map("whitelist")
 }
 
 // ── Server-wide settings (owner-editable singletons) ────────────────

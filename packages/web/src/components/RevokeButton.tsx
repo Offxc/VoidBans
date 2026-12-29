@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { withBase } from "@/lib/base";
 
 export function RevokeButton({ punishmentId }: { punishmentId: string }) {
   const router = useRouter();
@@ -12,7 +13,7 @@ export function RevokeButton({ punishmentId }: { punishmentId: string }) {
   async function revoke() {
     setSubmitting(true);
     try {
-      const res = await fetch(`/api/staff/punishments/${punishmentId}/revoke`, {
+      const res = await fetch(withBase(`/api/staff/punishments/${punishmentId}/revoke`), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ revokeReason: reason.trim() || undefined }),

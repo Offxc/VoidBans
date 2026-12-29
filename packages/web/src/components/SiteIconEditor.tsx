@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { withBase } from "@/lib/base";
 
 export function SiteIconEditor({ iconUrl }: { iconUrl: string | null }) {
   const router = useRouter();
@@ -13,7 +14,7 @@ export function SiteIconEditor({ iconUrl }: { iconUrl: string | null }) {
     setSaving(true);
     setError(null);
     try {
-      const res = await fetch("/api/staff/settings/icon", {
+      const res = await fetch(withBase("/api/staff/settings/icon"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: url.trim() || null }),

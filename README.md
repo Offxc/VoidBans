@@ -226,6 +226,36 @@ deploy/
   repair-sessions.sql             One-off fix for sessions damaged by plugin 0.2.0
 ```
 
+## Whitelist
+
+The site's Whitelist page adds players to the server's own whitelist and takes them off. The plugin applies each
+change within a couple of seconds and, every 30 seconds, copies the server's list back, so `/whitelist add` in game
+shows up too. Turning the whitelist itself on stays with the server (`whitelist on` in the console).
+
+The owner always has access. Everyone else needs to be picked under **Settings > Whitelist access**: a whole
+Discord role, or one staff member. A pick for one person only counts while their roles still make them staff.
+
+## As part of another site
+
+The app can be served from a folder of a bigger website, for example `https://example.com/bans`:
+
+- `SITE_URL=https://example.com/bans` and `BASE_PATH=/bans` (part of the build, so rebuild after changing it). It
+  then wears that site's header and footer, which it reads from the site's `/assets/js/config.js`.
+- `SHARED_SIGNIN_PATH=/suggestions` reuses the Discord sign-in of an app in that folder on the same address. It must
+  answer `GET <folder>/api/me` with who is signed in. Staff still need a role; this way of signing in can never
+  make someone the owner.
+- The web server passes `/bans` and `/bans/*` to the app, unchanged.
+
+For an install already running on its own hostname:
+
+```bash
+git pull
+bash deploy/move-into-site.sh bans.example.com https://example.com/bans /suggestions
+```
+
+It backs up first, redirects the old hostname so links already given out keep working, and writes an undo script.
+Afterwards set `site-url` in the plugin's `config.yml` to the new address.
+
 ## Permissions
 
 Every route checks a permission key server-side. The UI hiding a button is a convenience, not

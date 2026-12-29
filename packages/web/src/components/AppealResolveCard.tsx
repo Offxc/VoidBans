@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { withBase } from "@/lib/base";
 
 interface Props {
   appealId: string;
@@ -21,7 +22,7 @@ export function AppealResolveCard({ appealId, banId, playerUsername, reason, ans
   async function resolve(decision: "ACCEPTED" | "DENIED") {
     setSubmitting(decision);
     try {
-      const res = await fetch(`/api/staff/appeals/${appealId}/resolve`, {
+      const res = await fetch(withBase(`/api/staff/appeals/${appealId}/resolve`), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -40,7 +41,7 @@ export function AppealResolveCard({ appealId, banId, playerUsername, reason, ans
     <div className="vb-panel" style={{ padding: 18 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 14 }}>
         <strong>{playerUsername}</strong>
-        <a href={`/${banId}`} className="vb-pill" style={{ textDecoration: "none" }}>
+        <a href={withBase(`/${banId}`)} className="vb-pill" style={{ textDecoration: "none" }}>
           {banId}
         </a>
       </div>
