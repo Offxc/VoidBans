@@ -11,6 +11,8 @@ export interface StaffLink {
   badge?: number;
   /** Served by the other app on this address, so next/link must not be used. */
   outside?: boolean;
+  /** Pages listed beneath this one. Only the other app's have them. */
+  under?: { href: string; label: string }[];
 }
 
 export interface StaffGroup {
@@ -68,11 +70,34 @@ export async function staffMenu(principal: StaffPrincipal): Promise<StaffGroup[]
   ].filter((group) => group.items.length > 0);
 }
 
-/** Whoever runs the suggestion board gets its admin pages in the same sidebar, above the settings. */
-export function withSuggestions(menu: StaffGroup[], sharedPath: string): StaffGroup[] {
+/**
+ * Whoever runs the suggestion board gets its admin pages in the same sidebar,
+ * above the settings: all of them, so the menu is the same on every page. The
+ * board draws this list on its own pages (its StaffNav): change both.
+ */
+export function withSuggestions(menu: StaffGroup[], sharedPath: string, pending = 0): StaffGroup[] {
+  const admin = `${sharedPath}/admin`;
+  const page = (href: string, label: string, icon: string): StaffLink => ({ href, label, icon, outside: true });
   const group: StaffGroup = {
     label: "Suggestions",
-    items: [{ href: `${sharedPath}/admin`, label: "Suggestion board", icon: "suggestions", outside: true }],
+    items: [
+      { ...page(admin, "Queue", "queue"), ...(pending > 0 ? { badge: pending } : {}) },
+      page(`${admin}/suggestions`, "All suggestions", "all"),
+      page(`${admin}/users`, "People", "players"),
+      page(`${admin}/audit`, "Activity", "activity"),
+      {
+        ...page(`${admin}/settings`, "Board settings", "server"),
+        under: [
+          { href: `${admin}/settings`, label: "General" },
+          { href: `${admin}/settings/statuses`, label: "Statuses" },
+          { href: `${admin}/settings/types`, label: "Types" },
+          { href: `${admin}/settings/tags`, label: "Tags" },
+          { href: `${admin}/settings/guidelines`, label: "Guidelines" },
+          { href: `${admin}/settings/notifications`, label: "Notifications" },
+          { href: `${admin}/settings/discord`, label: "Discord board" },
+        ],
+      },
+    ],
   };
   const at = menu.findIndex((g) => g.label === "Settings");
   return at === -1 ? [...menu, group] : [...menu.slice(0, at), group, ...menu.slice(at)];

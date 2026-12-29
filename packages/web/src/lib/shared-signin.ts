@@ -25,6 +25,8 @@ export interface SharedPerson {
   isOwner: boolean;
   /** Its notices they haven't read. */
   unread: number;
+  /** For whoever runs it: how much is waiting for them there. */
+  pending: number;
 }
 
 export function sharedSignIn(): SharedSignIn | null {
@@ -43,7 +45,7 @@ const cache = new Map<string, { at: number; person: SharedPerson | null }>();
 
 /** The answer is treated as untrusted: anything that isn't the expected shape counts as signed out. */
 function parsePerson(key: string, body: unknown): SharedPerson | null {
-  const data = (body ?? {}) as { signedIn?: unknown; discordId?: unknown; name?: unknown; avatarUrl?: unknown; isOwner?: unknown; unread?: unknown };
+  const data = (body ?? {}) as { signedIn?: unknown; discordId?: unknown; name?: unknown; avatarUrl?: unknown; isOwner?: unknown; unread?: unknown; pending?: unknown };
   if (data.signedIn !== true || typeof data.discordId !== "string" || !/^\d{17,20}$/.test(data.discordId)) return null;
   const avatarUrl =
     typeof data.avatarUrl === "string" && data.avatarUrl.startsWith("https://cdn.discordapp.com/") ? data.avatarUrl : "";
@@ -55,6 +57,7 @@ function parsePerson(key: string, body: unknown): SharedPerson | null {
     avatarUrl,
     isOwner: data.isOwner === true,
     unread: Math.max(0, Math.min(99, Math.trunc(Number(data.unread)) || 0)),
+    pending: Math.max(0, Math.trunc(Number(data.pending)) || 0),
   };
 }
 

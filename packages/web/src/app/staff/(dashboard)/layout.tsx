@@ -66,7 +66,7 @@ export default async function StaffDashboardLayout({ children }: { children: Rea
       <div className="vb-shell vb-part">
         <Starfield />
         <SiteHeader />
-        <StaffNav groups={person?.isOwner && sharedPath ? withSuggestions(menu, sharedPath) : menu} />
+        <StaffNav groups={person?.isOwner && sharedPath ? withSuggestions(menu, sharedPath, person.pending) : menu} />
         <div className="vb-shell-main">
           {banners}
           <main className="vb-main">{children}</main>

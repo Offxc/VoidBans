@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { discordAvatarUrl } from "@/lib/discord-avatar";
@@ -113,13 +113,51 @@ const ICON_PATHS: Record<string, React.ReactNode> = {
       <path d="m21 21-4.3-4.3" />
     </>
   ),
-  suggestions: (
+  queue: (
     <>
-      <path d="M9 18h6M10 22h4" />
-      <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z" />
+      <path d="M22 12h-6l-2 3h-4l-2-3H2" />
+      <path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z" />
+    </>
+  ),
+  all: (
+    <>
+      <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+    </>
+  ),
+  activity: (
+    <>
+      <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
     </>
   ),
 };
+
+const SCROLL_KEY = "staff-nav-scroll";
+
+/** Puts the menu back where it was, makes sure the current page can be seen, and remembers from then on. */
+function keepPlace(list: HTMLElement): () => void {
+  const save = () => {
+    try {
+      sessionStorage.setItem(SCROLL_KEY, String(list.scrollTop));
+    } catch {
+      /* no storage: it just starts at the top */
+    }
+  };
+  try {
+    list.scrollTop = Number(sessionStorage.getItem(SCROLL_KEY)) || 0;
+  } catch {
+    /* as above */
+  }
+  const here = list.querySelector('[aria-current="page"]');
+  if (here) {
+    const box = list.getBoundingClientRect();
+    const item = here.getBoundingClientRect();
+    if (item.top < box.top) list.scrollTop -= box.top - item.top;
+    else if (item.bottom > box.bottom) list.scrollTop += item.bottom - box.bottom;
+  }
+  save();
+  list.addEventListener("scroll", save, { passive: true });
+  return () => list.removeEventListener("scroll", save);
+}
 
 function Icon({ children, size = 18 }: { children: React.ReactNode; size?: number }) {
   return (
@@ -159,6 +197,11 @@ export function StaffNav({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const here = groups.flatMap((g) => g.items).find((item) => pathname.startsWith(item.href));
+
+  // The menu is longer than many screens, and moving between this app and the
+  // suggestion board loads a new page: keep its place. The board does the same.
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => (list.current ? keepPlace(list.current) : undefined), []);
 
   // Close the drawer on every navigation, otherwise picking a page from
   // the mobile menu leaves the overlay covering the page it just opened.
@@ -205,7 +248,7 @@ export function StaffNav({
           </button>
         </div>
 
-        <div className="vb-nav-links">
+        <div className="vb-nav-links" ref={list}>
           {groups.map((group) => (
             <div key={group.label} className="vb-nav-group">
               {group.label && <div className="vb-nav-group-label">{group.label}</div>}
@@ -217,6 +260,22 @@ export function StaffNav({
                     {item.badge ? <span className="badge-dot">{item.badge > 99 ? "99+" : item.badge}</span> : null}
                   </>
                 );
+                if (item.under) {
+                  return (
+                    <Fragment key={item.href}>
+                      <a href={item.href} className="vb-nav-link">
+                        {inside}
+                      </a>
+                      <div className="vb-nav-under">
+                        {item.under.map((page) => (
+                          <a key={page.href} href={page.href} className="vb-nav-link">
+                            {page.label}
+                          </a>
+                        ))}
+                      </div>
+                    </Fragment>
+                  );
+                }
                 return item.outside ? (
                   <a key={item.href} href={item.href} className="vb-nav-link">
                     {inside}
@@ -229,9 +288,8 @@ export function StaffNav({
               })}
             </div>
           ))}
+          <div className="vb-nav-version">VoidBans v{APP_VERSION}</div>
         </div>
-
-        <div className="vb-nav-version">VoidBans v{APP_VERSION}</div>
 
         {user && (
           <div className="vb-nav-user">
