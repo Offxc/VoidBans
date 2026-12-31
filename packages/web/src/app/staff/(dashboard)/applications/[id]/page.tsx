@@ -32,15 +32,19 @@ export default async function ApplicationPage({ params }: { params: { id: string
   if (!application) notFound();
 
   const uuids = uuidsOf(application.accounts);
-  const [joined, bans, botProblem] = await Promise.all([
+  const pending = application.status === "PENDING";
+  const [joined, bans, botProblem, listedEntries] = await Promise.all([
     joinedUuids([application]),
     prisma.punishment.findMany({
       where: { playerUuid: { in: uuids }, type: "BAN", active: true, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
       select: { playerUuid: true },
     }),
     getBotProblem(),
+    pending ? prisma.whitelistEntry.findMany({ where: { playerUuid: { in: uuids }, whitelisted: true }, select: { playerUuid: true } }) : [],
   ]);
   const banned = new Set(bans.map((b) => b.playerUuid));
+  // Anyone can type anyone's name, so say when an account is already in use here before it is approved.
+  const listed = new Set(listedEntries.map((e) => e.playerUuid));
 
   const id = application.id.toString();
   const canReview = hasPermission(principal, "applications.review");
@@ -101,6 +105,11 @@ export default async function ApplicationPage({ params }: { params: { id: string
                     <span className="vb-pill vb-pill-warn">{account.edition === "BEDROCK" ? "Picked up when they join" : "Not checked yet"}</span>
                   )}
                   {uuidsOf([account]).some((u) => banned.has(u)) && <span className="vb-pill vb-pill-danger">Has an active ban</span>}
+                  {pending && uuidsOf([account]).some((u) => listed.has(u)) ? (
+                    <span className="vb-pill vb-pill-warn">Already on the whitelist: check it&apos;s theirs</span>
+                  ) : (
+                    pending && hasJoined(account, joined) && <span className="vb-pill vb-pill-warn">Has played here: check it&apos;s theirs</span>
+                  )}
                   {account.uuid && application.status === "APPROVED" && (
                     <span className={`vb-pill ${hasJoined(account, joined) ? "vb-pill-success" : "vb-pill-neutral"}`}>
                       {hasJoined(account, joined) ? "Has joined" : "Not joined yet"}

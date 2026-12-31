@@ -8,6 +8,11 @@ schema bumps the site, and the plugin too if it reads or writes the changed tabl
 The site shows its version in the footer, the staff sidebar and Settings. The plugin logs
 its version on startup and reports it to Settings > Plugin connection.
 
+## Site 0.13.2
+
+- A waiting application says when the account is already on the whitelist or has played here, so staff can check it
+  belongs to the applicant before approving.
+
 ## Site 0.13.1
 
 - The sidebar lists all of the suggestion board's admin pages, with how many suggestions are waiting, instead of one
