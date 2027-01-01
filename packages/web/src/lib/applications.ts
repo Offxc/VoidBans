@@ -97,6 +97,7 @@ async function claimedBy(discordId: string, uuids: string[]): Promise<string | n
   return other ? `${other.username} is already on ${other.application.discordName}'s application.` : null;
 }
 
+/** `reason` is why it was denied, or the optional message to someone approved. */
 export async function decide(principal: StaffPrincipal, id: bigint, approve: boolean, reason: string): Promise<Result> {
   const application = await prisma.application.findUnique({ where: { id }, include: { accounts: true } });
   if (!application) return fail(404, "No such application.");
@@ -117,7 +118,7 @@ export async function decide(principal: StaffPrincipal, id: bigint, approve: boo
       decidedById: principal.discordId,
       decidedByName: principal.username,
       decidedAt: new Date(),
-      reason: approve ? null : reason,
+      reason: reason || null,
       problem: null,
       revision: { increment: 1 },
     },
@@ -131,7 +132,7 @@ export async function decide(principal: StaffPrincipal, id: bigint, approve: boo
     action: approve ? "application.approve" : "application.deny",
     targetType: "application",
     targetId: id.toString(),
-    details: { applicant: application.discordName, ...(approve ? {} : { reason }) },
+    details: { applicant: application.discordName, ...(reason ? (approve ? { message: reason } : { reason }) : {}) },
   });
   return OK;
 }

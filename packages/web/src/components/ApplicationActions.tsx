@@ -42,42 +42,44 @@ const Problem = ({ text }: { text: string | null }) =>
 
 export function ApplicationDecision({ id }: { id: string }) {
   const { busy, error, send } = useSend();
-  const [denying, setDenying] = useState(false);
-  const [reason, setReason] = useState("");
+  const [step, setStep] = useState<"approve" | "deny" | null>(null);
+  const [text, setText] = useState("");
+  const approving = step === "approve";
+  const open = (next: "approve" | "deny") => {
+    setText("");
+    setStep(next);
+  };
 
   return (
     <div>
-      {denying ? (
+      {step ? (
         <div style={{ display: "flex", flexDirection: "column", gap: 8, maxWidth: 520 }}>
           <label className="vb-field">
-            Reason, sent to the applicant
-            <textarea className="vb-textarea" rows={3} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
+            {approving ? "Message to the applicant (optional)" : "Reason, sent to the applicant"}
+            <textarea className="vb-textarea" rows={3} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} autoFocus />
           </label>
           <div style={{ display: "flex", gap: 8 }}>
             <button
               type="button"
-              className="vb-btn vb-btn-danger"
-              disabled={busy || !reason.trim()}
-              onClick={() => send(`/api/staff/applications/${id}/decision`, { approve: false, reason })}
+              className={`vb-btn ${approving ? "vb-btn-success" : "vb-btn-danger"}`}
+              disabled={busy || (!approving && !text.trim())}
+              onClick={() =>
+                send(`/api/staff/applications/${id}/decision`, approving ? { approve: true, message: text } : { approve: false, reason: text })
+              }
             >
-              Deny application
+              {busy ? "Saving…" : approving ? "Approve application" : "Deny application"}
             </button>
-            <button type="button" className="vb-btn vb-btn-quiet" disabled={busy} onClick={() => setDenying(false)}>
+            <button type="button" className="vb-btn vb-btn-quiet" disabled={busy} onClick={() => setStep(null)}>
               Cancel
             </button>
           </div>
         </div>
       ) : (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button
-            type="button"
-            className="vb-btn vb-btn-success"
-            disabled={busy}
-            onClick={() => send(`/api/staff/applications/${id}/decision`, { approve: true })}
-          >
-            {busy ? "Saving…" : "Approve"}
+          <button type="button" className="vb-btn vb-btn-success" onClick={() => open("approve")}>
+            Approve
           </button>
-          <button type="button" className="vb-btn vb-btn-ghost" disabled={busy} onClick={() => setDenying(true)}>
+          <button type="button" className="vb-btn vb-btn-ghost" onClick={() => open("deny")}>
             Deny
           </button>
         </div>

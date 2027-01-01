@@ -170,7 +170,7 @@ export default async function ApplicationPage({ params }: { params: { id: string
               )}
               {application.reason && (
                 <>
-                  <dt>Reason</dt>
+                  <dt>{application.status === "APPROVED" ? "Message to them" : "Reason"}</dt>
                   <dd>{application.reason}</dd>
                 </>
               )}

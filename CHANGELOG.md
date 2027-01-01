@@ -8,6 +8,10 @@ schema bumps the site, and the plugin too if it reads or writes the changed tabl
 The site shows its version in the footer, the staff sidebar and Settings. The plugin logs
 its version on startup and reports it to Settings > Plugin connection.
 
+## Site 0.13.3
+
+- Approving an application can carry an optional message, sent to the applicant. Needs VoidApply 0.2.7 to deliver it.
+
 ## Site 0.13.2
 
 - A waiting application says when the account is already on the whitelist or has played here, so staff can check it
